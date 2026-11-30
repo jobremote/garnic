@@ -1,0 +1,101 @@
+/* Galeria "Ver todos os jogos" (Figma: Perfil, Galeria da coluna). Só tokens semânticos do NogasDS. */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-xs);
+}
+.back {
+  align-self: flex-start;
+  font: var(--nds-type-label);
+  color: var(--nds-link);
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--nds-link-hover);
+  text-decoration: underline;
+}
+.title {
+  margin: 0;
+  font: var(--nds-type-title);
+  letter-spacing: var(--nds-type-title-tracking);
+  color: var(--nds-text-primary);
+}
+.count {
+  margin-left: var(--nds-space-gap-xs);
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-muted);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nds-space-gap-md);
+}
+.search {
+  flex: 1 1 240px;
+}
+.select {
+  flex: 0 1 220px;
+}
+.view {
+  margin-left: auto;
+}
+.empty {
+  margin: 0;
+  font: var(--nds-type-small);
+  color: var(--nds-text-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--nds-space-gap-lg) var(--nds-space-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--nds-space-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: block;
+  border-radius: var(--nds-radius-default);
+  color: inherit;
+  text-decoration: none;
+}
+.item:hover :global(.nds-cover-card__title) {
+  text-decoration: underline;
+}
+.item:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  /* No celular o conteúdo do perfil encosta nas bordas (por causa da capa); a galeria precisa do respiro. */
+  .gallery {
+    padding: var(--nds-space-inset-lg) var(--nds-space-inset-md) 0;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .list {
+    grid-template-columns: 1fr;
+  }
+  .select {
+    flex: 1 1 140px;
+  }
+  .view {
+    margin-left: 0;
+  }
+}

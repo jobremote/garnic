@@ -253,3 +253,37 @@ export async function shelfCounters(db: Db, userId: string): Promise<ShelfCounte
 }
 
 export { SHELF_STATUSES };
+
+/** Um jogo da galeria "Ver todos" de uma coluna, com o que a ordenação e os filtros precisam. */
+export interface GalleryItem {
+  entryId: string;
+  /** Posição na ordem manual da coluna (0 = primeiro). */
+  position: number;
+  addedAt: Date;
+  endedMonth: number | null;
+  endedYear: number | null;
+  rating: number | null;
+  platform: string | null;
+  game: Pick<Game, 'name' | 'slug' | 'igdbId' | 'coverImageId' | 'releasedAt'>;
+  tags: TagView[];
+}
+
+/** Todos os jogos de uma coluna da estante, na ordem manual (galeria "Ver todos", decisão de 30/11/2026). */
+export async function getShelfColumn(db: Db, userId: string, status: ShelfStatus): Promise<GalleryItem[]> {
+  const rows = await db
+    .select({
+      entryId: shelfEntries.id,
+      addedAt: shelfEntries.createdAt,
+      endedMonth: shelfEntries.endedMonth,
+      endedYear: shelfEntries.endedYear,
+      rating: shelfEntries.rating,
+      platform: shelfEntries.platform,
+      game: { name: games.name, slug: games.slug, igdbId: games.igdbId, coverImageId: games.coverImageId, releasedAt: games.releasedAt },
+    })
+    .from(shelfEntries)
+    .innerJoin(games, eq(games.id, shelfEntries.gameId))
+    .where(and(eq(shelfEntries.userId, userId), eq(shelfEntries.status, status)))
+    .orderBy(asc(shelfEntries.sortOrder), desc(shelfEntries.statusChangedAt), desc(shelfEntries.createdAt));
+  const entryTags = await tagsByEntry(db, rows.map((row) => row.entryId));
+  return rows.map((row, position) => ({ ...row, position, tags: entryTags.get(row.entryId) ?? [] }));
+}

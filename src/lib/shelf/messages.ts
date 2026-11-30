@@ -39,6 +39,7 @@ export const shelfMessages = {
   empty: 'Nenhum jogo aqui ainda.',
   // Cadastro rápido de vários jogos (botão + de cada coluna)
   quickAddLabel: (status: ShelfStatus) => `Adicionar jogos em ${STATUS_LABEL[status]}`, // novo
+  seeAll: (count: number) => `Ver todos os ${count} jogos`, // novo
   quickAddTitle: (status: ShelfStatus) => `Adicionar em ${STATUS_LABEL[status]}`, // novo
   quickAddHint: (max: number) => `Escolha quantos jogos quiser (até ${max} por vez). Todos entram nesta coluna.`, // novo
   quickChosen: 'Jogos escolhidos', // novo
@@ -116,8 +117,8 @@ export const entryErrorMessages = {
   'date-future': 'Essa data ainda não chegou.',
   'end-before-start': 'O fim não pode ser antes do início.',
   'invalid-time': 'Informe um tempo maior que zero.',
-  'invalid-tags': 'Escolha tags que existam na sua conta.', // novo
-  'too-many-tags': 'Cada jogo pode ter até 5 tags.', // novo
+  'invalid-tags': 'Escolha coleções que existam na sua conta.', // novo
+  'too-many-tags': 'Cada jogo pode estar em até 5 coleções.', // novo
   'invalid-screenshot': 'Não foi possível usar essa imagem. Envie outra.', // novo
 } as const;
 
@@ -156,47 +157,75 @@ export const screenshotMessages = {
   reportFailed: 'Não foi possível enviar a denúncia. Tente de novo.', // novo
 } as const;
 
-/** Textos de tags (decisão de 11/11/2026: nome até 24 caracteres, 30 tags por pessoa, 5 por jogo). */
+/** Textos das coleções, que no código seguem chamadas de tags (decisões de 11/11/2026: nome até 24 caracteres, 30 por pessoa, 5 por jogo; e de 27/11/2026: "tag" vira "coleção" só no nome). */
 export const tagMessages = {
-  tagsLabel: 'Tags',
-  tagsNone: 'Nenhuma tag neste jogo.', // novo
-  newTag: 'Nova tag',
-  newTagPlus: '+ Nova tag',
-  tagNameLabel: 'Nome da tag', // novo
+  tagsLabel: 'Coleções',
+  tagsNone: 'Este jogo não está em nenhuma coleção.', // novo
+  newTag: 'Nova coleção',
+  newTagPlus: '+ Nova coleção',
+  tagNameLabel: 'Nome da coleção', // novo
   tagNameHint: (count: number, max: number) => `${count}/${max} caracteres.`, // novo
   tagColorLabel: 'Cor',
   tagPreview: 'Pré-visualização', // novo
-  create: 'Criar tag', // novo
-  saveTag: 'Salvar tag', // novo
-  editTag: 'Editar tag',
-  deleteTag: 'Excluir tag',
-  manageTags: 'Gerenciar tags',
-  manageTagsEmpty: 'Você ainda não criou nenhuma tag.', // novo
+  create: 'Criar coleção', // novo
+  saveTag: 'Salvar coleção', // novo
+  editTag: 'Editar coleção',
+  deleteTag: 'Excluir coleção',
+  manageTags: 'Gerenciar coleções',
+  manageTagsEmpty: 'Você ainda não criou nenhuma coleção.', // novo
   tagGames: (count: number) => (count === 1 ? '1 jogo' : `${count} jogos`),
-  tagsCounter: (count: number, max: number) => `${count} de ${max} tags.`, // novo
-  filterLabel: 'Filtrar por tag', // novo
+  tagsCounter: (count: number, max: number) => `${count} de ${max} coleções.`, // novo
+  filterLabel: 'Filtrar por coleção', // novo
   filterAll: 'Todos os jogos', // novo
-  filterEmpty: 'Nenhum jogo com essa tag.',
-  filterNoTags: 'Crie tags em Gerenciar tags para filtrar por elas.', // novo
-  deleteTitle: 'Excluir tag?', // novo
+  filterEmpty: 'Nenhum jogo nessa coleção.',
+  filterNoTags: 'Crie coleções em Gerenciar coleções para filtrar por elas.', // novo
+  deleteTitle: 'Excluir coleção?', // novo
   deleteText: (name: string, games: number) =>
     games > 0
-      ? `A tag ${name} sai de ${games === 1 ? '1 jogo' : `${games} jogos`}. Os jogos continuam na sua Game Shelf.`
-      : `A tag ${name} será excluída.`, // novo
-  tagCreated: 'Tag criada', // novo
-  tagCreatedText: (name: string) => `A tag ${name} está pronta para usar.`, // novo
-  tagSaved: 'Tag salva', // novo
-  tagDeleted: 'Tag excluída', // novo
-  tagDeletedText: (name: string) => `A tag ${name} foi excluída. Os jogos continuam na Game Shelf.`, // novo
-  maxPerEntry: (max: number) => `Até ${max} tags por jogo.`, // novo
+      ? `A coleção ${name} sai de ${games === 1 ? '1 jogo' : `${games} jogos`}. Os jogos continuam na sua Game Shelf.`
+      : `A coleção ${name} será excluída.`, // novo
+  tagCreated: 'Coleção criada', // novo
+  tagCreatedText: (name: string) => `A coleção ${name} está pronta para usar.`, // novo
+  tagSaved: 'Coleção salva', // novo
+  tagDeleted: 'Coleção excluída', // novo
+  tagDeletedText: (name: string) => `A coleção ${name} foi excluída. Os jogos continuam na Game Shelf.`, // novo
+  maxPerEntry: (max: number) => `Até ${max} coleções por jogo.`, // novo
   closeManage: 'Fechar', // novo
 } as const;
 
-/** Mensagem de cada erro de validação de tag (`src/lib/shelf/tags.ts`). */
+/** Mensagem de cada erro de validação de coleção (`src/lib/shelf/tags.ts`). */
 export const tagErrorMessages = {
-  'name-required': 'Dê um nome à tag.', // novo
+  'name-required': 'Dê um nome à coleção.', // novo
   'name-too-long': (max: number) => `O nome pode ter até ${max} caracteres.`, // novo
-  'name-taken': 'Você já tem uma tag com esse nome.', // novo
+  'name-taken': 'Você já tem uma coleção com esse nome.', // novo
   'invalid-color': 'Escolha uma das cores.', // novo
-  'too-many-tags': (max: number) => `Você já tem ${max} tags. Exclua uma para criar outra.`, // novo
+  'too-many-tags': (max: number) => `Você já tem ${max} coleções. Exclua uma para criar outra.`, // novo
 } as const;
+
+/** Galeria "Ver todos os jogos" de uma coluna (decisão de 30/11/2026). */
+export const galleryMessages = {
+  title: (status: ShelfStatus) => STATUS_LABEL[status], // novo
+  pageTitle: (status: ShelfStatus, name: string) => `${STATUS_LABEL[status]} · ${name}`, // novo
+  back: (name: string) => `Voltar ao perfil de ${name}`, // novo
+  count: (count: number) => (count === 1 ? '1 jogo' : `${count} jogos`), // novo
+  searchLabel: 'Buscar pelo nome', // novo
+  sortLabel: 'Ordenar por', // novo
+  sort: {
+    'ended-desc': 'Zerados mais recentes', // novo
+    'ended-asc': 'Zerados mais antigos', // novo
+    'added-desc': 'Adicionados mais recentes', // novo
+    'added-asc': 'Adicionados mais antigos', // novo
+    'name-asc': 'Nome (A a Z)', // novo
+    'name-desc': 'Nome (Z a A)', // novo
+    'board-asc': 'Ordem da Game Shelf', // novo
+    'board-desc': 'Ordem da Game Shelf (invertida)', // novo
+  },
+  viewLabel: 'Visualização', // novo
+  grid: 'Grade', // novo
+  list: 'Lista', // novo
+  empty: 'Nenhum jogo encontrado.', // novo
+  emptyColumn: 'Nenhum jogo nesta coluna ainda.', // novo
+  ended: (month: number | null, year: number) => `Zerado em ${month ? `${MONTHS[month - 1]}/` : ''}${year}`, // novo
+} as const;
+
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

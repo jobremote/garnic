@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { startTransition, useEffect, useOptimistic, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from 'react';
 import { BoardColumn, Button, ButtonLink, Icon, IconButton, ItemCard, Menu, MenuOption, Select, Toast, type TagColor, type ToastProps } from 'nogasds';
 import { screenshotMessages as sm, shelfMessages as t, tagMessages as tm } from '@/lib/shelf/messages';
@@ -51,8 +52,8 @@ const NOTICE_MS = 6000;
 /** Aviso com botão (Compartilhar, Ver post) fica mais tempo na tela. */
 const SHARE_NOTICE_MS = 12000;
 
-/** Altura máxima de cada coluna: cerca de 5 cards e meio (Figma: Kanban com muitos jogos). Passando disso, a lista rola dentro da coluna. */
-const COLUMN_MAX_HEIGHT = 640;
+/** Cada coluna mostra os 10 primeiros jogos da ordem manual; o resto fica na galeria "Ver todos" (decisão de 30/11/2026). */
+export const COLUMN_LIMIT = 10;
 
 /** Tela de toque (dedo) em vez de mouse: lá o arrastar é por toque longo, e não pelo arrastar nativo do navegador. */
 const COARSE = '(pointer: coarse)';
@@ -80,6 +81,7 @@ export function GameShelf({
   userId,
   author,
   openEntryId,
+  galleryPath,
 }: {
   columns: ShelfData;
   own: boolean;
@@ -92,6 +94,8 @@ export function GameShelf({
   author?: ShareAuthor;
   /** Abre a edição desta entrada ao carregar (link "Editar" da página do jogo). */
   openEntryId?: string;
+  /** Endereço da galeria "Ver todos" (`/perfil/<usuário>/jogos`); a coluna é acrescentada no fim. */
+  galleryPath?: string;
 }) {
   /** Atividade que a pessoa escolheu compartilhar (abre a prévia). */
   const [sharing, setSharing] = useState<string | null>(null);
@@ -336,7 +340,7 @@ export function GameShelf({
 
   /** Os cards de uma coluna, com a linha branca de posição no lugar onde o card arrastado vai ficar. */
   const renderCards = (status: ShelfStatus) => {
-    const cards = visible(status);
+    const cards = visible(status).slice(0, COLUMN_LIMIT);
     const dragId = dragging?.entryId;
     // Com o filtro ligado não se reordena: soltar em outra coluna cai no topo.
     const lineAt = over?.status === status && dragId ? (activeFilter ? 0 : over.index) : -1;
@@ -363,7 +367,7 @@ export function GameShelf({
                     } : undefined}
                     onDragEnd={own ? () => { setDragging(null); setOver(null); } : undefined}
                   >
-                    <ItemCard title={card.name} detail={card.detail || undefined} thumbnail={card.coverUrl} tags={cardTags(card)} />
+                    <ItemCard title={card.name} detail={card.detail || undefined} thumbnail={card.coverUrl} tags={cardTags(card)} tagsLabel={tm.tagsLabel} />
                     <button type="button" className={styles.cardOpen} aria-label={`${sm.viewEntry}: ${card.name}`} onClick={() => setDialog({ kind: 'view', entryId: card.entryId })} />
                     {own ? (
                       <Menu
@@ -426,7 +430,6 @@ export function GameShelf({
             key={status}
             data-column={status}
             action={own ? <IconButton icon="add" label={t.quickAddLabel(status)} variant="ghost" size="md" onClick={() => setQuickAdd(status)} /> : undefined}
-            maxHeight={COLUMN_MAX_HEIGHT}
             className={over?.status === status && dragging?.from !== status ? styles.dropTarget : undefined}
             title={STATUS_LABEL[status]}
             count={visible(status).length}
@@ -442,6 +445,13 @@ export function GameShelf({
             }
             onDragLeave={own ? (event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null); } : undefined}
             onDrop={own ? (event) => onDrop(event, status) : undefined}
+            footer={
+              galleryPath && visible(status).length > COLUMN_LIMIT ? (
+                <Link className={styles.seeAll} href={`${galleryPath}/${status}${activeFilter ? `?colecao=${activeFilter}` : ''}`}>
+                  {t.seeAll(visible(status).length)}
+                </Link>
+              ) : undefined
+            }
           >
             {renderCards(status)}
           </BoardColumn>
