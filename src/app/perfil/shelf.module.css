@@ -393,3 +393,15 @@
   letter-spacing: var(--nds-type-label-tracking);
   color: var(--nds-text-secondary);
 }
+
+/* "Ver todos os N jogos" no pé da coluna (decisão de 30/11/2026). */
+.seeAll {
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-link);
+  text-decoration: none;
+}
+.seeAll:hover {
+  color: var(--nds-link-hover);
+  text-decoration: underline;
+}

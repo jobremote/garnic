@@ -1,12 +1,31 @@
 .brand {
   color: inherit;
   text-decoration: none;
+  border-radius: var(--nds-radius-default);
+}
+.brand:hover {
+  opacity: 0.85;
+}
+.brand:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--nds-space-gap-md);
 }
 
 .desktopOnly {
   display: flex;
 }
 .mobileOnly {
+  display: none;
+}
+/* A barra de abas só existe no celular, fixa embaixo; o espaço reservado impede que ela cubra o fim da página. */
+.tabBar,
+.tabBarSpace {
   display: none;
 }
 
@@ -16,5 +35,20 @@
   }
   .mobileOnly {
     display: flex;
+  }
+  .tabBar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabBarSpace {
+    display: block;
+    order: 99;
+    height: calc(64px + env(safe-area-inset-bottom));
+    flex: none;
   }
 }

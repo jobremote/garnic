@@ -73,7 +73,7 @@ export async function FeedView({ viewer, tab }: { viewer: CurrentUser; tab: Feed
 
   return (
     <div className={styles.page}>
-      <AppTopBars viewer={viewer} />
+      <AppTopBars viewer={viewer} current="inicio" />
       <main className={styles.layout}>
         <aside className={`${styles.side} ${styles.left}`} aria-label="Seu perfil">
           <ProfileSummary

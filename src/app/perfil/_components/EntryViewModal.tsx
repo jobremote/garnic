@@ -124,7 +124,7 @@ export function EntryViewModal({ entryId, onClose, onEdit, onReported }: EntryVi
           {entry.playMinutes ? <Fact label={m.playTime} value={formatMinutes(entry.playMinutes)} /> : null}
         </dl>
         {entry.tags.length > 0 ? (
-          <ul className={styles.tagChips} aria-label="Tags">
+          <ul className={styles.tagChips} aria-label="Coleções">
             {entry.tags.map((tag) => (
               <li key={tag.id} className={`nds-tag nds-tag--static nds-tag--${tag.color}`}>
                 {tag.name}

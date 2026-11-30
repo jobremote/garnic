@@ -70,7 +70,7 @@ export function ProfileView({
 
   return (
     <div className={styles.page}>
-      <AppTopBars viewer={viewer} />
+      <AppTopBars viewer={viewer} current={own ? 'perfil' : undefined} />
       <main className={styles.content}>
         <header className={styles.head}>
           <Cover src={mediaUrl(profile.coverKey)} positionY={profile.coverPosition} />
@@ -119,7 +119,7 @@ export function ProfileView({
         </header>
 
         <section className={styles.section} aria-labelledby="game-shelf">
-          <GameShelf columns={toShelfData(shelf)} own={own} title={t.gameShelf} tags={tags} uploadMode={storageMode()} userId={profile.id} author={{ name: profile.name, username: profile.username, avatarUrl: mediaUrl(profile.avatarKey) }} openEntryId={own ? openEntryId : undefined} />
+          <GameShelf columns={toShelfData(shelf)} own={own} title={t.gameShelf} tags={tags} uploadMode={storageMode()} userId={profile.id} author={{ name: profile.name, username: profile.username, avatarUrl: mediaUrl(profile.avatarKey) }} openEntryId={own ? openEntryId : undefined} galleryPath={`/perfil/${profile.username}/jogos`} />
         </section>
 
         <section className={styles.section} aria-labelledby="posts">

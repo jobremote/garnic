@@ -67,7 +67,7 @@ export function EntryTagsField({ tags, value, onChange, onTagCreated, error }: E
       {available.length > 0 ? (
         <div className={styles.tagChips}>
           {available.map((tag) => (
-            <Tag key={tag.id} disabled={full} onClick={() => onChange([...value, tag.id])} aria-label={`Adicionar a tag ${tag.name}`}>
+            <Tag key={tag.id} disabled={full} onClick={() => onChange([...value, tag.id])} aria-label={`Adicionar à coleção ${tag.name}`}>
               {`+ ${tag.name}`}
             </Tag>
           ))}

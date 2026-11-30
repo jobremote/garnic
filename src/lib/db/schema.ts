@@ -33,6 +33,8 @@ export const users = pgTable(
      * nunca aparece no perfil. Nulo nas contas criadas antes de 27/11/2026, que informam no próximo acesso.
      */
     birthDate: date('birth_date', { mode: 'string' }),
+    /** Última vez que a pessoa abriu as notificações: o que aconteceu depois disso conta como não lido (decisão de 30/11/2026). */
+    notificationsSeenAt: instant('notifications_seen_at'),
     createdAt: instant('created_at').notNull().defaultNow(),
   },
   (table) => [

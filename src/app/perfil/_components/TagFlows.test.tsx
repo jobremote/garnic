@@ -54,7 +54,7 @@ describe('Game Shelf: tags nos cards e filtro', () => {
   it('filtra por uma tag por vez; o contador da coluna acompanha; "Todos os jogos" limpa', async () => {
     const user = userEvent.setup();
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
-    const filter = screen.getByRole('combobox', { name: 'Filtrar por tag' });
+    const filter = screen.getByRole('combobox', { name: 'Filtrar por coleção' });
     await user.selectOptions(filter, 'Zelda');
 
     const playing = screen.getByRole('region', { name: 'Jogando' });
@@ -62,30 +62,30 @@ describe('Game Shelf: tags nos cards e filtro', () => {
     expect(within(playing).queryByText('Elden Ring')).toBeNull();
     expect(within(playing).getByText('1')).toBeInTheDocument();
     // Coluna sem jogo com a tag diz isso.
-    expect(within(screen.getByRole('region', { name: 'Zerado' })).getByText('Nenhum jogo com essa tag.')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Zerado' })).getByText('Nenhum jogo nessa coleção.')).toBeInTheDocument();
 
     await user.selectOptions(filter, 'Todos os jogos');
     expect(within(playing).getByText('Elden Ring')).toBeInTheDocument();
   });
 
-  it('sem tags, a dona vê o filtro desabilitado com a dica; quem visita não vê filtro; no perfil de outra pessoa com tags o filtro existe mas não há "Gerenciar tags"', () => {
+  it('sem tags, a dona vê o filtro desabilitado com a dica; quem visita não vê filtro; no perfil de outra pessoa com tags o filtro existe mas não há "Gerenciar coleções"', () => {
     const { rerender } = render(<GameShelf columns={columns()} own title="Game Shelf" tags={[]} uploadMode="local" userId="u1" />);
-    expect(screen.getByRole('combobox', { name: 'Filtrar por tag' })).toBeDisabled();
-    expect(screen.getByText('Crie tags em Gerenciar tags para filtrar por elas.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Filtrar por coleção' })).toBeDisabled();
+    expect(screen.getByText('Crie coleções em Gerenciar coleções para filtrar por elas.')).toBeInTheDocument();
     rerender(<GameShelf columns={columns()} own={false} title="Game Shelf" tags={[]} uploadMode="local" userId="u1" />);
-    expect(screen.queryByRole('combobox', { name: 'Filtrar por tag' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Filtrar por coleção' })).toBeNull();
     rerender(<GameShelf columns={columns()} own title="Game Shelf" tags={[]} uploadMode="local" userId="u1" />);
-    expect(screen.getByRole('button', { name: 'Gerenciar tags' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gerenciar coleções' })).toBeInTheDocument();
     rerender(<GameShelf columns={columns()} own={false} title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
-    expect(screen.getByRole('combobox', { name: 'Filtrar por tag' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Gerenciar tags' })).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'Filtrar por coleção' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gerenciar coleções' })).toBeNull();
   });
 });
 
 describe('Game Shelf: gerenciar tags', () => {
   const openManager = async (user: User) => {
-    await user.click(screen.getByRole('button', { name: 'Gerenciar tags' }));
-    return screen.findByRole('dialog', { name: 'Gerenciar tags' });
+    await user.click(screen.getByRole('button', { name: 'Gerenciar coleções' }));
+    return screen.findByRole('dialog', { name: 'Gerenciar coleções' });
   };
 
   it('lista as tags com a quantidade de jogos', async () => {
@@ -94,7 +94,7 @@ describe('Game Shelf: gerenciar tags', () => {
     const dialog = await openManager(user);
     expect(within(dialog).getByText('1 jogo')).toBeInTheDocument();
     expect(within(dialog).getByText('2 jogos')).toBeInTheDocument();
-    expect(within(dialog).getByText('2 de 30 tags.')).toBeInTheDocument();
+    expect(within(dialog).getByText('2 de 30 coleções.')).toBeInTheDocument();
   });
 
   it('cria uma tag com nome e cor e passa a oferecê-la no filtro', async () => {
@@ -102,27 +102,27 @@ describe('Game Shelf: gerenciar tags', () => {
     const user = userEvent.setup();
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
     await openManager(user);
-    await user.click(screen.getByRole('button', { name: 'Nova tag' }));
-    const form = await screen.findByRole('dialog', { name: 'Nova tag' });
-    await user.type(within(form).getByRole('textbox', { name: 'Nome da tag' }), 'Top da vida');
+    await user.click(screen.getByRole('button', { name: 'Nova coleção' }));
+    const form = await screen.findByRole('dialog', { name: 'Nova coleção' });
+    await user.type(within(form).getByRole('textbox', { name: 'Nome da coleção' }), 'Top da vida');
     await user.click(within(form).getByRole('radio', { name: 'Céu' }));
-    await user.click(within(form).getByRole('button', { name: 'Criar tag' }));
+    await user.click(within(form).getByRole('button', { name: 'Criar coleção' }));
 
     expect(actions.createTagAction).toHaveBeenCalledWith('Top da vida', 'sky');
-    expect(await screen.findByText('A tag Top da vida está pronta para usar.')).toBeInTheDocument();
-    expect(within(screen.getByRole('combobox', { name: 'Filtrar por tag' })).getByRole('option', { name: 'Top da vida' })).toBeInTheDocument();
+    expect(await screen.findByText('A coleção Top da vida está pronta para usar.')).toBeInTheDocument();
+    expect(within(screen.getByRole('combobox', { name: 'Filtrar por coleção' })).getByRole('option', { name: 'Top da vida' })).toBeInTheDocument();
   });
 
   it('erro de nome vem do servidor e aparece no campo', async () => {
-    actions.createTagAction.mockResolvedValue({ ok: false, error: 'invalid', errors: { name: 'Você já tem uma tag com esse nome.' } });
+    actions.createTagAction.mockResolvedValue({ ok: false, error: 'invalid', errors: { name: 'Você já tem uma coleção com esse nome.' } });
     const user = userEvent.setup();
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
     await openManager(user);
-    await user.click(screen.getByRole('button', { name: 'Nova tag' }));
-    const form = await screen.findByRole('dialog', { name: 'Nova tag' });
-    await user.type(within(form).getByRole('textbox', { name: 'Nome da tag' }), 'Zelda');
-    await user.click(within(form).getByRole('button', { name: 'Criar tag' }));
-    expect(await within(form).findByText('Você já tem uma tag com esse nome.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Nova coleção' }));
+    const form = await screen.findByRole('dialog', { name: 'Nova coleção' });
+    await user.type(within(form).getByRole('textbox', { name: 'Nome da coleção' }), 'Zelda');
+    await user.click(within(form).getByRole('button', { name: 'Criar coleção' }));
+    expect(await within(form).findByText('Você já tem uma coleção com esse nome.')).toBeInTheDocument();
   });
 
   it('excluir pede confirmação, avisa que os jogos ficam e tira a tag da lista', async () => {
@@ -130,15 +130,15 @@ describe('Game Shelf: gerenciar tags', () => {
     const user = userEvent.setup();
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
     const dialog = await openManager(user);
-    await user.click(within(dialog).getByRole('button', { name: 'Editar tag: Zelda' }));
-    const edit = await screen.findByRole('dialog', { name: 'Editar tag' });
-    await user.click(within(edit).getByRole('button', { name: 'Excluir tag' }));
-    const confirm = await screen.findByRole('dialog', { name: 'Excluir tag?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Editar coleção: Zelda' }));
+    const edit = await screen.findByRole('dialog', { name: 'Editar coleção' });
+    await user.click(within(edit).getByRole('button', { name: 'Excluir coleção' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Excluir coleção?' });
     expect(within(confirm).getByText(/Os jogos continuam na sua Game Shelf/)).toBeInTheDocument();
     expect(actions.deleteTagAction).not.toHaveBeenCalled();
-    await user.click(within(confirm).getByRole('button', { name: 'Excluir tag' }));
+    await user.click(within(confirm).getByRole('button', { name: 'Excluir coleção' }));
     expect(actions.deleteTagAction).toHaveBeenCalledWith(ZELDA.id);
-    expect(await screen.findByText(/A tag Zelda foi excluída/)).toBeInTheDocument();
+    expect(await screen.findByText(/A coleção Zelda foi excluída/)).toBeInTheDocument();
     // A tag some dos cards e do filtro na hora.
     expect(screen.queryByRole('option', { name: 'Zelda' })).toBeNull();
   });
@@ -175,13 +175,13 @@ describe('Game Shelf: tags na edição da entrada', () => {
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
     const dialog = await openEdit(user);
 
-    await user.click(within(dialog).getByRole('button', { name: 'Adicionar a tag Zelda' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar à coleção Zelda' }));
     await user.click(within(dialog).getByRole('button', { name: 'Remover: Souls' }));
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
     expect(actions.saveEntryAction).toHaveBeenCalledWith(ID1, expect.objectContaining({ tagIds: [ZELDA.id] }));
   });
 
-  it('"+ Nova tag" cria a tag sem sair da edição e já a põe no jogo', async () => {
+  it('"+ Nova coleção" cria a tag sem sair da edição e já a põe no jogo', async () => {
     actions.openEntryAction.mockResolvedValue({ ok: true, entry: entry([]), timeToBeat: null });
     actions.createTagAction.mockResolvedValue({ ok: true, tag: { id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', name: 'Rejogar', color: 'rose', gameCount: 0 } });
     actions.saveEntryAction.mockResolvedValue({ ok: true, gameName: 'Elden Ring', status: 'jogando', statusChanged: false, activities: [] });
@@ -189,10 +189,10 @@ describe('Game Shelf: tags na edição da entrada', () => {
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={tagList} uploadMode="local" userId="u1" />);
     const dialog = await openEdit(user);
 
-    await user.click(within(dialog).getByRole('button', { name: '+ Nova tag' }));
-    await user.type(within(dialog).getByRole('textbox', { name: 'Nome da tag' }), 'Rejogar');
+    await user.click(within(dialog).getByRole('button', { name: '+ Nova coleção' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Nome da coleção' }), 'Rejogar');
     await user.click(within(dialog).getByRole('radio', { name: 'Rosa' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Criar tag' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Criar coleção' }));
     expect(actions.createTagAction).toHaveBeenCalledWith('Rejogar', 'rose');
     expect(await within(dialog).findByRole('button', { name: 'Remover: Rejogar' })).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
@@ -205,7 +205,7 @@ describe('Game Shelf: tags na edição da entrada', () => {
     const user = userEvent.setup();
     render(<GameShelf columns={columns()} own title="Game Shelf" tags={[...five, { ...ZELDA, gameCount: 0 }]} uploadMode="local" userId="u1" />);
     const dialog = await openEdit(user);
-    expect(within(dialog).getByRole('button', { name: 'Adicionar a tag Zelda' })).toBeDisabled();
-    expect(within(dialog).getByText('Até 5 tags por jogo.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Adicionar à coleção Zelda' })).toBeDisabled();
+    expect(within(dialog).getByText('Até 5 coleções por jogo.')).toBeInTheDocument();
   });
 });

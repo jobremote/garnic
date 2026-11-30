@@ -1,33 +1,39 @@
 import Link from 'next/link';
-import { Avatar, Button, MobileTopBar, TopBar } from 'nogasds';
-import { logoutAction } from '@/app/(auth)/actions';
+import { MobileTopBar, TopBar } from 'nogasds';
 import type { CurrentUser } from '@/lib/auth/current-user';
+import { getDb } from '@/lib/db';
+import { navMessages as t } from '@/lib/notifications/messages';
+import { unreadNotificationCount } from '@/lib/notifications/notifications';
 import { mediaUrl } from '@/lib/profile/images';
+import { AccountMenu } from './AccountMenu';
+import { DesktopNavActions, MobileTabBar, type NavSection } from './AppNav';
 import styles from './app-top-bars.module.css';
 
-/** Barra superior das telas de quem está logado (desktop e mobile): marca à esquerda; perfil e sair à direita. */
-export function AppTopBars({ viewer }: { viewer: CurrentUser }) {
+export type { NavSection };
+
+/**
+ * Navegação de quem está logado (decisão de 30/11/2026). Desktop: barra superior com a marca (leva ao feed), Início,
+ * Notificações com o número de não lidas e o menu do avatar. Celular: barra superior com a marca e o avatar, e a barra
+ * de abas fixa embaixo (Início, Notificações e Perfil).
+ */
+export async function AppTopBars({ viewer, current }: { viewer: CurrentUser; current?: NavSection }) {
+  const unread = await unreadNotificationCount(await getDb(), viewer.id);
+  const avatarUrl = mediaUrl(viewer.avatarKey);
   const brand = (
-    <Link href="/" className={styles.brand}>
+    <Link href="/" className={styles.brand} aria-label={t.brandLabel}>
       Garnic
     </Link>
   );
-  const actions = (
-    <>
-      <Link href={`/perfil/${viewer.username}`} aria-label="Meu perfil">
-        <Avatar name={viewer.name} src={mediaUrl(viewer.avatarKey)} size="md" />
-      </Link>
-      <form action={logoutAction}>
-        <Button type="submit" variant="ghost" size="sm">
-          Sair
-        </Button>
-      </form>
-    </>
-  );
   return (
     <>
-      <TopBar className={styles.desktopOnly} brand={brand} actions={actions} />
-      <MobileTopBar className={styles.mobileOnly} brand={brand} actions={actions} />
+      <TopBar
+        className={styles.desktopOnly}
+        brand={brand}
+        actions={<DesktopNavActions current={current} unread={unread} name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />}
+      />
+      <MobileTopBar className={styles.mobileOnly} brand={brand} actions={<AccountMenu name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />} />
+      <div className={styles.tabBarSpace} aria-hidden="true" />
+      <MobileTabBar current={current} unread={unread} username={viewer.username} />
     </>
   );
 }
