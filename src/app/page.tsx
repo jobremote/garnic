@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { requireViewer } from '@/lib/auth/current-user';
 import { FeedView } from './feed/_components/FeedView';
 import type { FeedTab } from './feed/_components/FeedTabs';
+import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
 export const metadata: Metadata = { title: { absolute: 'Início · Garnic' } };
 
@@ -16,7 +17,7 @@ async function Feed({ searchParams }: { searchParams: Promise<{ aba?: string | s
 
 export default function HomePage({ searchParams }: PageProps<'/'>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton layout="feed" />}>
       <Feed searchParams={searchParams} />
     </Suspense>
   );

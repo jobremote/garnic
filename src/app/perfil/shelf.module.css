@@ -405,3 +405,12 @@
   color: var(--nds-link-hover);
   text-decoration: underline;
 }
+
+/* C9 (30/11/2026): cada coluna com a altura do próprio conteúdo; enquanto um card é arrastado, todas esticam até a
+   mais alta, para a área de soltar continuar grande. */
+.kanban {
+  align-items: start;
+}
+.kanban[data-dragging] {
+  align-items: stretch;
+}

@@ -307,3 +307,17 @@
   width: min(480px, calc(100vw - 2 * var(--nds-space-inset-xl)));
   transform: translateX(-50%);
 }
+
+/* "@Nome do jogo" no texto do post (C12): link para a página do jogo. */
+.mention {
+  color: var(--nds-link);
+  text-decoration: none;
+}
+.mention:hover {
+  color: var(--nds-link-hover);
+  text-decoration: underline;
+}
+.mention:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: 0;
+}

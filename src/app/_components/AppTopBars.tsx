@@ -6,7 +6,7 @@ import { navMessages as t } from '@/lib/notifications/messages';
 import { unreadNotificationCount } from '@/lib/notifications/notifications';
 import { mediaUrl } from '@/lib/profile/images';
 import { AccountMenu } from './AccountMenu';
-import { DesktopNavActions, MobileTabBar, type NavSection } from './AppNav';
+import { DesktopNav, MobileNav, type NavSection } from './AppNav';
 import styles from './app-top-bars.module.css';
 
 export type { NavSection };
@@ -16,8 +16,11 @@ export type { NavSection };
  * Notificações com o número de não lidas e o menu do avatar. Celular: barra superior com a marca e o avatar, e a barra
  * de abas fixa embaixo (Início, Notificações e Perfil).
  */
-export async function AppTopBars({ viewer, current }: { viewer: CurrentUser; current?: NavSection }) {
-  const unread = await unreadNotificationCount(await getDb(), viewer.id);
+export function AppTopBars({ viewer, current }: { viewer: CurrentUser; current?: NavSection }) {
+  // Não espera: o número do sino chega pela barra quando ficar pronto (C6).
+  const unread = getDb()
+    .then((db) => unreadNotificationCount(db, viewer.id))
+    .catch(() => 0); // se a contagem falhar, a barra segue sem número
   const avatarUrl = mediaUrl(viewer.avatarKey);
   const brand = (
     <Link href="/" className={styles.brand} aria-label={t.brandLabel}>
@@ -29,11 +32,11 @@ export async function AppTopBars({ viewer, current }: { viewer: CurrentUser; cur
       <TopBar
         className={styles.desktopOnly}
         brand={brand}
-        actions={<DesktopNavActions current={current} unread={unread} name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />}
+        actions={<DesktopNav current={current} unread={unread} name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />}
       />
       <MobileTopBar className={styles.mobileOnly} brand={brand} actions={<AccountMenu name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />} />
       <div className={styles.tabBarSpace} aria-hidden="true" />
-      <MobileTabBar current={current} unread={unread} username={viewer.username} />
+      <MobileNav current={current} unread={unread} username={viewer.username} />
     </>
   );
 }

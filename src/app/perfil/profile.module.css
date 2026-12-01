@@ -258,3 +258,10 @@
 .dangerZone > h3 {
   margin: 0;
 }
+
+/* Etapa "Ajustar capa" (C3): só a imagem e o enquadramento. */
+.adjustCover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+}

@@ -14,8 +14,13 @@ import { isShelfStatus } from '@/lib/shelf/status';
 import { listTags } from '@/lib/shelf/tags';
 import styles from '../../../profile.module.css';
 import { ShelfGallery, type GalleryCard } from '../../../_components/ShelfGallery';
+import { galleryTitle } from '@/lib/page-titles';
+import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
-export const metadata: Metadata = { title: 'Jogos' };
+export async function generateMetadata({ params }: PageProps<'/perfil/[username]/jogos/[coluna]'>): Promise<Metadata> {
+  const { username, coluna } = await params;
+  return { title: await galleryTitle(username, coluna, 'Jogos') };
+}
 
 /** Galeria "Ver todos os jogos" de uma coluna da Game Shelf (decisão de 30/11/2026). */
 async function Gallery({ params, searchParams }: { params: Promise<{ username: string; coluna: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -62,7 +67,7 @@ async function Gallery({ params, searchParams }: { params: Promise<{ username: s
 
 export default function GalleryPage({ params, searchParams }: PageProps<'/perfil/[username]/jogos/[coluna]'>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton layout="list" />}>
       <Gallery params={params} searchParams={searchParams} />
     </Suspense>
   );

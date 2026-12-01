@@ -6,6 +6,7 @@ import { messages } from '@/lib/auth/messages';
 import { saveBirthDateAction, type BirthDateState } from '../actions';
 import styles from '../auth.module.css';
 import { AuthHeader } from './auth-parts';
+import { birthDateCalendar } from './birth-date-calendar';
 
 const initial: BirthDateState = { birthDate: '' };
 
@@ -22,6 +23,7 @@ export function BirthDateForm() {
         name="birthDate"
         label="Data de nascimento"
         autoComplete="bday"
+        calendarProps={birthDateCalendar}
         helpText={messages.signup.birthDateHint}
         error={state.error}
       />

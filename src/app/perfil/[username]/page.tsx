@@ -10,8 +10,12 @@ import { getEditLocks, getPublicProfile } from '@/lib/profile/profile';
 import { getShelf, shelfCounters } from '@/lib/shelf/shelf';
 import { listTags } from '@/lib/shelf/tags';
 import { ProfileView } from '../_components/ProfileView';
+import { profileTitle } from '@/lib/page-titles';
+import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
-export const metadata: Metadata = { title: 'Perfil' };
+export async function generateMetadata({ params }: PageProps<'/perfil/[username]'>): Promise<Metadata> {
+  return { title: await profileTitle((await params).username, 'Perfil') };
+}
 
 /** Perfil de qualquer usuário, pelo @usuário. Só quem está logado vê (no MVP todo perfil é público para quem entrou). */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -26,8 +30,9 @@ async function Profile({ params, searchParams }: { params: Promise<{ username: s
   const profile = await getPublicProfile(db, decodeURIComponent(username).toLowerCase());
   if (!profile) notFound();
 
-  const locks = viewer.id === profile.id ? await getEditLocks(db, viewer.id) : null;
-  const [shelf, counters, tags, following, follows, page] = await Promise.all([
+  // Tudo em paralelo, inclusive as travas de nome e @usuário (C6, 30/11/2026).
+  const [locks, shelf, counters, tags, following, follows, page] = await Promise.all([
+    viewer.id === profile.id ? getEditLocks(db, viewer.id) : null,
     getShelf(db, profile.id),
     shelfCounters(db, profile.id),
     listTags(db, profile.id),
@@ -55,7 +60,7 @@ async function Profile({ params, searchParams }: { params: Promise<{ username: s
 
 export default function ProfilePage({ params, searchParams }: PageProps<'/perfil/[username]'>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton layout="profile" />}>
       <Profile params={params} searchParams={searchParams} />
     </Suspense>
   );

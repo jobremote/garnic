@@ -119,6 +119,8 @@ export function CommentItem({ comment, postId, reply = false, onChanged }: { com
     <div>
       <Comment
         author={comment.authorName}
+        authorHref={profile}
+        linkComponent={Link}
         authorLink={
           <Link href={profile} className={styles.authorLink}>
             {comment.authorName}

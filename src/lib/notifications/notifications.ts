@@ -1,4 +1,4 @@
-import { aliasedTable, and, desc, eq, gt, inArray, isNull, ne, or } from 'drizzle-orm';
+import { aliasedTable, and, desc, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import type { Db } from '@/lib/db/connect';
 import { comments, follows, postLikes, posts, users } from '@/lib/db/schema';
 
@@ -58,14 +58,11 @@ export async function listNotifications(
   const since = new Date(
     now.getTime() - NOTIFICATION_WINDOW_DAYS * 24 * 60 * 60 * 1000,
   );
-  const [viewer] = await db
+  const viewerQuery = db
     .select({ seenAt: users.notificationsSeenAt })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
-  if (!viewer) return [];
-  const seenAt = viewer.seenAt;
-  const unread = (at: Date) => !seenAt || at.getTime() > seenAt.getTime();
 
   const actor = aliasedTable(users, 'actor');
 
@@ -119,8 +116,11 @@ export async function listNotifications(
     .where(and(eq(follows.followeeId, userId), gt(follows.createdAt, since)))
     .orderBy(desc(follows.createdAt))
     .limit(ROWS_PER_KIND);
-  const likeRows = await likeQuery;
-  const commentRows = await commentQuery;
+  // As 4 consultas saem juntas (C6, 30/11/2026).
+  const [[viewer], likeRows, commentRows, followRows] = await Promise.all([viewerQuery, likeQuery, commentQuery, followQuery]);
+  if (!viewer) return [];
+  const seenAt = viewer.seenAt;
+  const unread = (at: Date) => !seenAt || at.getTime() > seenAt.getTime();
   // Quais desses comentários respondem a um comentário meu.
   const parentIds = [...new Set(commentRows.flatMap((row) => (row.parentId ? [row.parentId] : [])))];
   const myParents = new Set(
@@ -128,7 +128,6 @@ export async function listNotifications(
       ? (await db.select({ id: comments.id }).from(comments).where(and(inArray(comments.id, parentIds), eq(comments.userId, userId)))).map((row) => row.id)
       : [],
   );
-  const followRows = await followQuery;
 
   const list: Notification[] = [];
 
@@ -197,9 +196,25 @@ export async function unreadNotificationCount(
   userId: string,
   now = new Date(),
 ): Promise<number> {
-  return (await listNotifications(db, userId, now)).filter(
-    (item) => item.unread,
-  ).length;
+  // Uma ida ao banco só (C6, 30/11/2026), contando lá mesmo: curtidas contam uma vez por post (como na lista), e cada
+  // comentário ou resposta e cada seguidor contam um. Vale o que veio depois da última visita às notificações e dentro
+  // da janela de 90 dias. As regras são as mesmas de `listNotifications` (o teste confere as duas juntas).
+  const since = new Date(now.getTime() - NOTIFICATION_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const after = sql`greatest(coalesce(${users.notificationsSeenAt}, ${since}::timestamptz), ${since}::timestamptz)`;
+  const [row] = await db
+    .select({
+      total: sql<number>`(
+        (select count(distinct pl.post_id) from post_likes pl join posts p on p.id = pl.post_id
+          where p.user_id = ${userId} and pl.user_id <> ${userId} and pl.created_at > ${after})
+        + (select count(*) from comments c join posts p on p.id = c.post_id left join comments parent on parent.id = c.parent_id
+          where c.user_id <> ${userId} and c.deleted_at is null and c.hidden_at is null and c.created_at > ${after}
+            and (p.user_id = ${userId} or parent.user_id = ${userId}))
+        + (select count(*) from follows f where f.followee_id = ${userId} and f.created_at > ${after})
+      )::int`.mapWith(Number),
+    })
+    .from(users)
+    .where(eq(users.id, userId));
+  return Math.min(row?.total ?? 0, NOTIFICATIONS_LIMIT);
 }
 
 /** Abrir a página de notificações marca tudo como lido. */
