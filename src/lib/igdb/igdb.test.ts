@@ -100,7 +100,7 @@ describe('searchGames', () => {
   };
 
   it('autentica, manda a consulta e devolve os jogos limpos', async () => {
-    const { fn, calls } = fakeFetch({ games: () => json([{ id: 7, name: 'Hades', cover: { image_id: 'co9' } }, { id: 8 }]) });
+    const { fn, calls } = fakeFetch({ games: () => json([{ id: 7, name: 'Hades', cover: { image_id: 'co9' }, involved_companies: [1] }, { id: 8 }]) });
     const games = await make(fn).searchGames('Hades');
     expect(games).toEqual([{ igdbId: 7, name: 'Hades', slug: null, coverImageId: 'co9', releasedAt: null, platforms: [] }]);
 
@@ -149,9 +149,9 @@ describe('searchGames', () => {
 
   it('devolve o mais relevante primeiro (a versão famosa antes das desconhecidas)', async () => {
     const raw = [
-      { id: 1, name: 'Mega Man X', total_rating_count: 0 },
+      { id: 1, name: 'Mega Man X', total_rating_count: 0, involved_companies: [1] },
       { id: 2, name: 'Mega Man X', total_rating_count: 299 },
-      { id: 3, name: 'Mega Man X Dive', total_rating_count: 0 },
+      { id: 3, name: 'Mega Man X Dive', total_rating_count: 0, involved_companies: [1] },
       { id: 4, name: 'Mega Man 10', total_rating_count: 44 },
     ];
     const { fn } = fakeFetch({ games: () => json(raw) });
@@ -167,7 +167,7 @@ describe('searchGames', () => {
           first = false;
           return json({}, 401);
         }
-        return json([{ id: 1, name: 'Celeste' }]);
+        return json([{ id: 1, name: 'Celeste', involved_companies: [1] }]);
       },
     });
     const games = await make(fn).searchGames('Celeste');
@@ -261,5 +261,16 @@ describe('toGameDetails', () => {
     expect(toGameDetails({})).toEqual({ summary: null, genres: [], developers: [], publishers: [], backdropImageId: null });
     expect(backdropUrl('ar1')).toBe('https://images.igdb.com/igdb/image/upload/t_1080p/ar1.jpg');
     expect(backdropUrl('../x')).toBeUndefined();
+  });
+});
+
+describe('busca: jogos de fã (C13)', () => {
+  it('esconde só quem não tem nota nem empresa no IGDB', async () => {
+    const { isHiddenFromSearch } = await import('./igdb');
+    const base = { game: { igdbId: 1, name: 'X', platforms: [] } as unknown as IgdbGame, follows: 0 };
+    expect(isHiddenFromSearch({ ...base, ratingCount: 0, hasCompany: false })).toBe(true);
+    expect(isHiddenFromSearch({ ...base, ratingCount: 0, hasCompany: true })).toBe(false);
+    expect(isHiddenFromSearch({ ...base, ratingCount: 3, hasCompany: false })).toBe(false);
+    expect(isHiddenFromSearch({ ...base, ratingCount: 0 })).toBe(false);
   });
 });

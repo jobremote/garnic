@@ -15,6 +15,7 @@ import styles from '../feed.module.css';
 import { EditPostModal } from './EditPostModal';
 import { ReportDialog } from './ReportDialog';
 import { useLike } from './use-like';
+import { splitMentions } from '@/lib/feed/mention-links';
 
 /** Capa miniatura do card do jogo (decorativa: o nome do jogo está ao lado). */
 function ActivityCover({ src }: { src: string }) {
@@ -111,6 +112,8 @@ export function PostCard({ post, viewerId, uploadMode, onDeleted }: { post: Post
         <ActivityPost
           author={post.authorName}
           authorLink={authorLink}
+          authorHref={profile}
+          linkComponent={Link}
           avatar={{ src: post.avatarUrl }}
           meta={meta}
           menu={menu}
@@ -145,9 +148,9 @@ export function PostCard({ post, viewerId, uploadMode, onDeleted }: { post: Post
           }
         />
       ) : (
-        <Post author={post.authorName} authorLink={authorLink} avatar={{ src: post.avatarUrl }} meta={meta} actions={actions} menu={menu} tagsAfter={tags}>
+        <Post author={post.authorName} authorLink={authorLink} authorHref={profile} linkComponent={Link} avatar={{ src: post.avatarUrl }} meta={meta} actions={actions} menu={menu} tagsAfter={tags}>
           <SpoilerGuard active={post.spoiler}>
-            {post.body ? <p className={styles.postBody}>{post.body}</p> : null}
+            {post.body ? <p className={styles.postBody}>{withGameLinks(post.body, post.games)}</p> : null}
             {post.imageUrl ? (
               <div className={styles.postMedia}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -182,5 +185,18 @@ export function PostCard({ post, viewerId, uploadMode, onDeleted }: { post: Post
         ) : null}
       </Modal>
     </>
+  );
+}
+
+/** Texto do post com os "@Nome do jogo" dos jogos marcados virando link para a página do jogo (C12). */
+function withGameLinks(body: string, games: { name: string; href?: string }[]) {
+  return splitMentions(body, games).map((part, index) =>
+    part.kind === 'game' ? (
+      <Link key={index} href={part.href} className={styles.mention}>
+        {part.text}
+      </Link>
+    ) : (
+      part.text
+    ),
   );
 }

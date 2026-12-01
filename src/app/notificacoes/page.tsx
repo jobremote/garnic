@@ -12,6 +12,7 @@ import { mediaUrl } from '@/lib/profile/images';
 import feed from '../feed/feed.module.css';
 import { NotificationList } from './NotificationList';
 import styles from './notificacoes.module.css';
+import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
 export const metadata: Metadata = { title: 'Notificações' };
 
@@ -70,7 +71,7 @@ async function Notifications() {
 
 export default function NotificationsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton layout="list" />}>
       <Notifications />
     </Suspense>
   );

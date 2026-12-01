@@ -10,6 +10,7 @@ export const formatMinutes = (total: number) => {
 export const formatRating = (value: number) => value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export const gameMessages = {
+  morePlatformsLabel: (count: number) => `Mostrar mais ${count} plataformas`, // novo
   about: 'Sobre',
   summaryTranslated: 'Resumo do IGDB, traduzido automaticamente.',
   summaryOriginal: 'Resumo do IGDB, em inglês.',

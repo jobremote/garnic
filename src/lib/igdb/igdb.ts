@@ -54,6 +54,8 @@ interface RawGame {
   total_rating_count?: number;
   /** Quantas pessoas seguem o jogo no IGDB. */
   follows?: number;
+  /** Empresas envolvidas (só os ids; a busca usa para reconhecer jogos sem desenvolvedora). */
+  involved_companies?: number[];
   name?: string;
   slug?: string;
   cover?: { image_id?: string };
@@ -87,7 +89,16 @@ export interface SearchCandidate {
   game: IgdbGame;
   ratingCount: number;
   follows: number;
+  /** Tem alguma empresa no IGDB. Padrão: sim. */
+  hasCompany?: boolean;
 }
+
+/**
+ * Fica de fora da busca (C13, decisão do Leo de 30/11/2026): jogo **sem nenhuma nota e sem empresa** no IGDB. Pega
+ * boa parte dos jogos de fã e projetos abandonados; um jogo de fã com o próprio autor cadastrado como empresa continua
+ * aparecendo.
+ */
+export const isHiddenFromSearch = ({ ratingCount, hasCompany = true }: SearchCandidate) => ratingCount === 0 && !hasCompany;
 
 /**
  * Ordena os resultados da busca do mais relevante para o menos relevante. O IGDB não ordena junto com a busca
@@ -277,13 +288,13 @@ export function createIgdbClient(options: IgdbClientOptions) {
       const hidden = HIDDEN_GAME_TYPES.join(',');
       const raw = (await post(
         'games',
-        `search "${text}"; fields ${GAME_FIELDS},total_rating_count,follows; where version_parent = null & (game_type = null | game_type != (${hidden})); limit ${SEARCH_CANDIDATES};`,
+        `search "${text}"; fields ${GAME_FIELDS},total_rating_count,follows,involved_companies; where version_parent = null & (game_type = null | game_type != (${hidden})); limit ${SEARCH_CANDIDATES};`,
       )) as RawGame[];
       const candidates = raw.flatMap((item) => {
         const game = toIgdbGame(item);
-        return game ? [{ game, ratingCount: item.total_rating_count ?? 0, follows: item.follows ?? 0 }] : [];
+        return game ? [{ game, ratingCount: item.total_rating_count ?? 0, follows: item.follows ?? 0, hasCompany: (item.involved_companies?.length ?? 0) > 0 }] : [];
       });
-      return rankSearchResults(candidates, text).slice(0, safeLimit);
+      return rankSearchResults(candidates.filter((candidate) => !isHiddenFromSearch(candidate)), text).slice(0, safeLimit);
     },
 
     /**

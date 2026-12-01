@@ -16,11 +16,16 @@ import { mediaUrl } from '@/lib/profile/images';
 import { storageMode } from '@/lib/storage';
 import { getTranslator } from '@/lib/translate/deepl';
 import { GameHeroActions } from '../_components/GameHeroActions';
+import { GameMeta } from '../_components/GameMeta';
 import { GameScreenshots } from '../_components/GameScreenshots';
 import { toScreenshotView } from '../view';
 import styles from '../game.module.css';
+import { gameTitle } from '@/lib/page-titles';
+import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
-export const metadata: Metadata = { title: 'Jogo' };
+export async function generateMetadata({ params }: PageProps<'/jogo/[slug]'>): Promise<Metadata> {
+  return { title: await gameTitle((await params).slug, 'Jogo') };
+}
 
 /**
  * Página do jogo (entrega 4): dados do IGDB, nota média e tempos da comunidade, screenshots dos usuários e posts sobre o
@@ -43,7 +48,7 @@ async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const now = new Date();
   const posts = page.posts.map((post) => toPostView(post, viewer.id, now));
   const year = game.releasedAt ? String(new Date(game.releasedAt).getUTCFullYear()) : null;
-  const meta = [year, game.platforms.join(', ') || null].filter(Boolean).join(' · ');
+  const hasMeta = Boolean(year || game.platforms.length > 0);
   const credits = creditsLine(game.developers, game.publishers);
   const cover = coverUrl(game.coverImageId, 'cover_big', true);
   const summary = game.summaryPt ?? game.summary;
@@ -59,7 +64,7 @@ async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
         backgroundSrc={backdropUrl(game.backdropImageId)}
         // eslint-disable-next-line @next/next/no-img-element
         cover={cover ? <img src={cover} alt={t.coverAlt(game.name)} /> : undefined}
-        meta={meta || undefined}
+        meta={hasMeta ? <GameMeta year={year ?? undefined} platforms={game.platforms} /> : undefined}
         badges={game.genres.length > 0 ? game.genres.map((genre) => <Badge key={genre}>{genre}</Badge>) : undefined}
         credits={credits ?? undefined}
         actions={<GameHeroActions igdbId={game.igdbId} gameName={game.name} username={viewer.username} entry={entry} />}
@@ -157,7 +162,7 @@ async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
 
 export default function GameRoute({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton layout="game" />}>
       <GamePage params={params} />
     </Suspense>
   );

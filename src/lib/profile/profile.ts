@@ -66,9 +66,12 @@ const unlockAt = (last: Date | null, days: number, now: Date): Date | null => {
 
 /** Até quando nome e @usuário ficam travados (para a tela de editar mostrar a data). */
 export async function getEditLocks(db: Db, userId: string, now = new Date()): Promise<EditLocks> {
-  const [user] = await db.select({ usernameChangedAt: users.usernameChangedAt }).from(users).where(eq(users.id, userId)).limit(1);
+  const [[user], lastName] = await Promise.all([
+    db.select({ usernameChangedAt: users.usernameChangedAt }).from(users).where(eq(users.id, userId)).limit(1),
+    lastNameChange(db, userId),
+  ]);
   return {
-    nameUnlocksAt: unlockAt(await lastNameChange(db, userId), NAME_COOLDOWN_DAYS, now),
+    nameUnlocksAt: unlockAt(lastName, NAME_COOLDOWN_DAYS, now),
     usernameUnlocksAt: unlockAt(user?.usernameChangedAt ?? null, USERNAME_COOLDOWN_DAYS, now),
   };
 }

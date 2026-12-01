@@ -13,8 +13,12 @@ import { toPostView } from '@/lib/feed/view';
 import { storageMode } from '@/lib/storage';
 import styles from '../../feed/feed.module.css';
 import { PostPageBody } from './PostPageBody';
+import { postTitle } from '@/lib/page-titles';
+import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
-export const metadata: Metadata = { title: 'Post' };
+export async function generateMetadata({ params }: PageProps<'/post/[id]'>): Promise<Metadata> {
+  return { title: await postTitle((await params).id, 'Post') };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -50,7 +54,7 @@ async function PostPage({ params }: { params: Promise<{ id: string }> }) {
 
 export default function PostRoute({ params }: PageProps<'/post/[id]'>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton layout="list" />}>
       <PostPage params={params} />
     </Suspense>
   );

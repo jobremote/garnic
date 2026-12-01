@@ -23,6 +23,9 @@ export const profileMessages = {
   coverPositionTop: 'Topo', // novo
   coverPositionBottom: 'Base', // novo
   removeCover: 'Remover capa',
+  adjustCover: 'Ajustar enquadramento', // novo
+  adjustCoverTitle: 'Ajustar capa', // novo
+  confirmCover: 'Confirmar', // novo
   changePhoto: 'Trocar foto',
   removePhoto: 'Remover foto',
   nameLabel: 'Nome completo',

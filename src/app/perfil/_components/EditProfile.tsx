@@ -99,6 +99,10 @@ function EditForm({
   const [deletingAccount, setDeletingAccount] = useState(false);
   const avatarInput = useRef<HTMLInputElement>(null);
   const coverInput = useRef<HTMLInputElement>(null);
+  /** Capa nova já confirmada na etapa "Ajustar capa": só sobe ao Salvar (C3, 30/11/2026). */
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  /** Etapa "Ajustar capa" aberta: a imagem em ajuste, o enquadramento e, se for imagem nova, o arquivo. */
+  const [adjusting, setAdjusting] = useState<{ src: string; position: number; file: File | null } | null>(null);
 
   // Libera as prévias (endereços temporários do navegador) ao trocar de imagem ou fechar.
   useEffect(() => {
@@ -124,15 +128,16 @@ function EditForm({
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const coverBox = useRef<HTMLDivElement>(null);
   const dragging = useRef<{ startY: number; startPosition: number; overflow: number } | null>(null);
+  const adjustingSrc = adjusting?.src;
   useEffect(() => {
-    if (!shownCover) return;
+    if (!adjustingSrc) return;
     const image = new Image();
     image.onload = () => setNatural({ width: image.naturalWidth, height: image.naturalHeight });
-    image.src = shownCover;
+    image.src = adjustingSrc;
     return () => {
       image.onload = null;
     };
-  }, [shownCover]);
+  }, [adjustingSrc]);
   const clampPosition = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
   /** Quanto da imagem sobra para cima e para baixo da faixa visível, em pixels (a imagem preenche a faixa). */
   const overflowPx = () => {
@@ -147,16 +152,34 @@ function EditForm({
     } catch {
       // sem captura (ponteiro já encerrado): o arrastar segue só dentro da faixa
     }
-    dragging.current = { startY: event.clientY, startPosition: position, overflow: overflowPx() };
+    dragging.current = { startY: event.clientY, startPosition: adjusting?.position ?? position, overflow: overflowPx() };
   };
   const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragging.current;
     if (!drag || drag.overflow <= 0) return;
     // Puxar a imagem para baixo mostra mais o topo (posição menor).
-    setPosition(clampPosition(drag.startPosition - ((event.clientY - drag.startY) / drag.overflow) * 100));
+    setDraftPosition(clampPosition(drag.startPosition - ((event.clientY - drag.startY) / drag.overflow) * 100));
   };
   const endDrag = () => {
     dragging.current = null;
+  };
+  const setDraftPosition = (value: number) => setAdjusting((current) => (current ? { ...current, position: value } : current));
+
+  /** Confirmar: a capa em ajuste vira a capa do formulário (ainda sem gravar; grava no Salvar). */
+  const confirmCover = () => {
+    if (!adjusting) return;
+    if (adjusting.file) {
+      setPreview((previous) => ({ ...previous, cover: adjusting.src }));
+      setCoverFile(adjusting.file);
+      setRemoved((previous) => ({ ...previous, cover: false }));
+    }
+    setPosition(adjusting.position);
+    setAdjusting(null);
+  };
+  /** Cancelar: volta para Editar perfil com a capa de antes. */
+  const cancelCover = () => {
+    if (adjusting?.file) URL.revokeObjectURL(adjusting.src);
+    setAdjusting(null);
   };
 
   const pick = (kind: ImageKind, event: ChangeEvent<HTMLInputElement>) => {
@@ -175,9 +198,13 @@ function EditForm({
       event.target.value = '';
       return;
     }
+    if (kind === 'cover') {
+      event.target.value = ''; // o arquivo fica no estado; escolher a mesma imagem de novo também abre o ajuste
+      setAdjusting({ src: URL.createObjectURL(file), position: 50, file }); // imagem nova: começa no centro
+      return;
+    }
     setPreview((previous) => ({ ...previous, [kind]: URL.createObjectURL(file) }));
     setRemoved((previous) => ({ ...previous, [kind]: false }));
-    if (kind === 'cover') setPosition(50); // imagem nova: começa no centro
   };
 
   const remove = (kind: ImageKind) => {
@@ -185,7 +212,10 @@ function EditForm({
     if (input) input.value = '';
     setPreview((previous) => ({ ...previous, [kind]: null }));
     setRemoved((previous) => ({ ...previous, [kind]: true }));
-    if (kind === 'cover') setPosition(50);
+    if (kind === 'cover') {
+      setPosition(50);
+      setCoverFile(null);
+    }
     setFileErrors((previous) => ({ ...previous, [kind]: undefined }));
     setConfirming(null);
   };
@@ -198,7 +228,7 @@ function EditForm({
     data.delete('cover');
     setUploading(true);
     for (const kind of ['avatar', 'cover'] as const) {
-      const file = (kind === 'avatar' ? avatarInput : coverInput).current?.files?.[0];
+      const file = kind === 'avatar' ? avatarInput.current?.files?.[0] : coverFile;
       if (!file) continue;
       try {
         data.set(kind === 'avatar' ? 'avatarRef' : 'coverRef', await uploadImage(uploadMode, kind, file, userId));
@@ -234,20 +264,43 @@ function EditForm({
       <Modal
         open={open}
         onClose={onClose}
-        title={profileMessages.title}
+        title={adjusting ? profileMessages.adjustCoverTitle : profileMessages.title}
         closeLabel="Fechar"
         footer={
-          <>
-            <Button variant="outline" onClick={onClose}>
-              {profileMessages.cancel}
-            </Button>
-            <Button type="submit" form={FORM_ID} disabled={pending || uploading || bioTooLong}>
-              {uploading ? profileMessages.uploading : profileMessages.save}
-            </Button>
-          </>
+          adjusting ? (
+            <>
+              <Button variant="outline" onClick={cancelCover}>
+                {profileMessages.cancel}
+              </Button>
+              <Button onClick={confirmCover}>{profileMessages.confirmCover}</Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" onClick={onClose}>
+                {profileMessages.cancel}
+              </Button>
+              <Button type="submit" form={FORM_ID} disabled={pending || uploading || bioTooLong}>
+                {uploading ? profileMessages.uploading : profileMessages.save}
+              </Button>
+            </>
+          )
         }
       >
-        <form id={FORM_ID} className={styles.editForm} onSubmit={onSubmit} noValidate>
+        {adjusting ? (
+          <div className={styles.adjustCover}>
+            {/* Arrastar a imagem na vertical muda o enquadramento; nos botões, o mesmo em passos de 5. */}
+            <div ref={coverBox} className={styles.coverDrag} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+              <Cover className={styles.coverPreview} src={adjusting.src} positionY={adjusting.position} />
+            </div>
+            <div className={styles.pickRow}>
+              <IconButton icon="keyboard-arrow-up" label={`${profileMessages.coverPositionLabel}: ${profileMessages.coverPositionTop}`} variant="outline" size="sm" onClick={() => setDraftPosition(clampPosition(adjusting.position - 5))} disabled={adjusting.position <= 0} />
+              <IconButton icon="keyboard-arrow-down" label={`${profileMessages.coverPositionLabel}: ${profileMessages.coverPositionBottom}`} variant="outline" size="sm" onClick={() => setDraftPosition(clampPosition(adjusting.position + 5))} disabled={adjusting.position >= 100} />
+              <p className={styles.hint}>{profileMessages.coverPositionHint}</p>
+            </div>
+          </div>
+        ) : null}
+        {/* Durante o ajuste da capa o formulário só some da tela: o que já foi digitado continua lá. */}
+        <form id={FORM_ID} className={styles.editForm} onSubmit={onSubmit} noValidate hidden={Boolean(adjusting)}>
           {errors.form ? (
             <p className={styles.fieldError} role="alert">
               {errors.form}
@@ -256,29 +309,17 @@ function EditForm({
 
           <fieldset className={styles.group}>
             <legend className={styles.groupLabel}>{profileMessages.cover}</legend>
-            {/* Arrastar a imagem na vertical muda o enquadramento; nos botões, o mesmo em passos de 5. */}
-            <div
-              ref={coverBox}
-              className={shownCover ? styles.coverDrag : undefined}
-              onPointerDown={shownCover ? startDrag : undefined}
-              onPointerMove={shownCover ? moveDrag : undefined}
-              onPointerUp={shownCover ? endDrag : undefined}
-              onPointerCancel={shownCover ? endDrag : undefined}
-            >
-              <Cover className={styles.coverPreview} src={shownCover} positionY={position} placeholder={!shownCover && Boolean(coverUrl || preview.cover)} />
-            </div>
-            {shownCover ? (
-              <div className={styles.pickRow}>
-                <IconButton icon="keyboard-arrow-up" label={`${profileMessages.coverPositionLabel}: ${profileMessages.coverPositionTop}`} variant="outline" size="sm" onClick={() => setPosition((value) => clampPosition(value - 5))} disabled={position <= 0} />
-                <IconButton icon="keyboard-arrow-down" label={`${profileMessages.coverPositionLabel}: ${profileMessages.coverPositionBottom}`} variant="outline" size="sm" onClick={() => setPosition((value) => clampPosition(value + 5))} disabled={position >= 100} />
-                <p className={styles.hint}>{profileMessages.coverPositionHint}</p>
-              </div>
-            ) : null}
+            <Cover className={styles.coverPreview} src={shownCover} positionY={position} placeholder={!shownCover && Boolean(coverUrl || preview.cover)} />
             {shownCover ? <input type="hidden" name="coverPosition" value={position} /> : null}
             <div className={styles.pickRow}>
               <Button type="button" variant="outline" size="sm" disabled={!canUpload} onClick={() => coverInput.current?.click()}>
                 {profileMessages.changeCover}
               </Button>
+              {shownCover ? (
+                <Button type="button" variant="outline" size="sm" onClick={() => setAdjusting({ src: shownCover, position, file: null })}>
+                  {profileMessages.adjustCover}
+                </Button>
+              ) : null}
               {shownCover ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming('cover')}>
                   {profileMessages.removeCover}

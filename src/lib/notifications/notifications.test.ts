@@ -127,3 +127,25 @@ describe('notificações', () => {
     expect(await listNotifications(db, me, new Date(T0.getTime() + 91 * 24 * 60 * 60_000))).toHaveLength(0);
   });
 });
+
+describe('contador do sino (uma consulta só)', () => {
+  it('bate com as não lidas da lista: curtidas por post, comentários, respostas e seguidores', async () => {
+    const me = await account('Eu');
+    const [ana, bia] = [await account('Ana'), await account('Bia')];
+    const post = await postBy(me);
+    const other = await postBy(ana);
+    await like(ana, post, 1);
+    await like(bia, post, 2);
+    await comment(ana, post, 'Comentário', 3);
+    const mine = await comment(me, other, 'Meu comentário', 4);
+    await comment(bia, other, 'Resposta', 5, mine);
+    await comment(me, post, 'Eu mesmo', 6);
+    await followUser(db, bia, me);
+    const now = new Date(Date.now() + 60_000);
+    const list = await listNotifications(db, me, now);
+    expect(await unreadNotificationCount(db, me, now)).toBe(list.filter((item) => item.unread).length);
+    expect(list.filter((item) => item.unread)).toHaveLength(4);
+    await markNotificationsSeen(db, me, now);
+    expect(await unreadNotificationCount(db, me, new Date(now.getTime() + 1000))).toBe(0);
+  });
+});

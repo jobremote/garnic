@@ -10,6 +10,7 @@ import styles from '../auth.module.css';
 import { AuthHeader, OrDivider } from './auth-parts';
 import { GoogleButton } from './GoogleButton';
 import { PasswordField } from './PasswordField';
+import { birthDateCalendar } from './birth-date-calendar';
 
 const FIELDS: readonly SignupField[] = ['name', 'username', 'email', 'birthDate', 'password', 'confirmPassword', 'terms'];
 const isField = (name: string): name is SignupField => (FIELDS as readonly string[]).includes(name);
@@ -183,6 +184,7 @@ export function SignupForm() {
         label="Data de nascimento"
         autoComplete="bday"
         defaultValue={parseShown(values.birthDate)}
+        calendarProps={birthDateCalendar}
         helpText={messages.signup.birthDateHint}
         error={errorOf('birthDate')}
       />

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Suspense, use } from 'react';
 import { IconLink, TabBar } from 'nogasds';
 import { navMessages as t } from '@/lib/notifications/messages';
 import { AccountMenu } from './AccountMenu';
@@ -11,6 +12,33 @@ export type NavSection = 'inicio' | 'notificacoes' | 'perfil';
 interface NavProps {
   current?: NavSection;
   unread: number;
+}
+
+/**
+ * O número do sino chega depois do resto da página (C6, 30/11/2026): a barra aparece na hora, sem número, e o número
+ * entra quando a consulta termina, sem segurar a página.
+ */
+interface StreamedProps {
+  current?: NavSection;
+  unread: Promise<number>;
+}
+function Count({ unread, children }: { unread: Promise<number>; children: (count: number) => React.ReactNode }) {
+  return <>{children(use(unread))}</>;
+}
+function WithUnread({ unread, children }: { unread: Promise<number>; children: (count: number) => React.ReactNode }) {
+  return (
+    <Suspense fallback={children(0)}>
+      <Count unread={unread}>{children}</Count>
+    </Suspense>
+  );
+}
+
+export function DesktopNav(props: StreamedProps & { name: string; username: string; avatarUrl?: string }) {
+  return <WithUnread unread={props.unread}>{(count) => <DesktopNavActions {...props} unread={count} />}</WithUnread>;
+}
+
+export function MobileNav(props: StreamedProps & { username: string }) {
+  return <WithUnread unread={props.unread}>{(count) => <MobileTabBar {...props} unread={count} />}</WithUnread>;
 }
 
 /** Ações da barra superior no desktop: Início, Notificações (com o número de não lidas) e o menu do avatar. */

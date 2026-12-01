@@ -9,6 +9,7 @@ import { completeGoogleSignupAction } from '../google-actions';
 import { initialGoogleSignupState, type GoogleSignupState } from '../state';
 import styles from '../auth.module.css';
 import { AuthHeader } from './auth-parts';
+import { birthDateCalendar, formatBirthDate } from './birth-date-calendar';
 
 type Field = 'username' | 'terms' | 'birthDate';
 
@@ -66,6 +67,11 @@ export function GoogleSignupForm({ name, email }: { name: string; email: string 
       <DateField
         name="birthDate"
         label="Data de nascimento"
+        calendarProps={birthDateCalendar}
+        onChange={(date) => {
+          // Escolha pelo calendário não dispara onInput: guarda a data também aqui.
+          if (date) setBirthDate(formatBirthDate(date));
+        }}
         onInput={(event) => {
           setBirthDate((event.target as HTMLInputElement).value);
           if (state.errors.birthDate && !fields.includes('birthDate')) touch('birthDate');
