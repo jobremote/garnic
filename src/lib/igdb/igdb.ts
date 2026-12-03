@@ -24,7 +24,7 @@ export const HIDDEN_GAME_TYPES = [5, 3, 13, 12, 14] as const;
 
 /** Quantos resultados a busca mostra, e quantos candidatos pedimos ao IGDB (80, numa só consulta) para poder ordenar por relevância (o IGDB não ordena junto com a busca). */
 export const SEARCH_RESULTS = 10;
-const SEARCH_CANDIDATES = 80;
+export const SEARCH_CANDIDATES = 80;
 
 export interface IgdbCredentials {
   clientId: string;
@@ -284,7 +284,7 @@ export function createIgdbClient(options: IgdbClientOptions) {
     async searchGames(query: string, limit = SEARCH_RESULTS): Promise<IgdbGame[]> {
       const text = apicalypseString(query);
       if (text.length < 2) return [];
-      const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 20);
+      const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), SEARCH_CANDIDATES);
       const hidden = HIDDEN_GAME_TYPES.join(',');
       const raw = (await post(
         'games',

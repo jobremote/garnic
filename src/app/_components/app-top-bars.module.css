@@ -29,6 +29,17 @@
   display: none;
 }
 
+/* Em telas menores de desktop a marca e as ações ocupam só o que precisam, para a busca caber. */
+@media (max-width: 1200px) {
+  .desktopOnly {
+    --nds-top-bar-gutter: var(--nds-space-inset-xl);
+  }
+  .desktopOnly > :first-child,
+  .desktopOnly > :last-child {
+    flex-basis: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .desktopOnly {
     display: none;

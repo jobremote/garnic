@@ -18,6 +18,7 @@ import { gamePath } from '@/lib/game/path';
 import type { ActivityOffer } from '@/lib/shelf/activity';
 import { addManyToShelf, addToShelf, moveEntry, placeEntry, QUICK_ADD_MAX, statusByIgdbId } from '@/lib/shelf/shelf';
 import { isShelfStatus, type ShelfStatus } from '@/lib/shelf/status';
+import { resultDetail } from '@/lib/shelf/result-detail';
 
 /** Um resultado de busca, já pronto para a tela. Nada aqui vai para o banco: ao adicionar, o servidor busca o jogo de novo no IGDB. */
 export interface GameResult {
@@ -34,13 +35,6 @@ export interface GameResult {
 export type SearchGamesResult =
   | { ok: true; results: GameResult[] }
   | { ok: false; error: 'not-configured' | 'unavailable' };
-
-const resultDetail = (game: IgdbGame) => {
-  const year = game.releasedAt ? String(game.releasedAt.getUTCFullYear()) : null;
-  const platforms = game.platforms.slice(0, 3).join(', ');
-  const extra = game.platforms.length > 3 ? ` +${game.platforms.length - 3}` : '';
-  return [year, platforms ? `${platforms}${extra}` : null].filter(Boolean).join(' · ');
-};
 
 async function requireUser() {
   const user = await getCurrentUser();

@@ -134,7 +134,7 @@ describe('searchGames', () => {
     const games = await make(fn).searchGames('Jogo');
     expect(String(calls[1].init?.body)).toContain('limit 80;');
     expect(games).toHaveLength(SEARCH_RESULTS);
-    expect((await make(fakeFetch({ games: () => json(many) }).fn).searchGames('Jogo', 500)).length).toBeLessThanOrEqual(20);
+    expect((await make(fakeFetch({ games: () => json(many) }).fn).searchGames('Jogo', 500)).length).toBeLessThanOrEqual(80);
   });
 
   it('a busca esconde mods, pacotes, pacotes/complementos, forks e atualizações, mas não DLC, remake, remaster nem port', async () => {

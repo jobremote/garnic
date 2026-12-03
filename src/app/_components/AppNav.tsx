@@ -7,7 +7,7 @@ import { navMessages as t } from '@/lib/notifications/messages';
 import { AccountMenu } from './AccountMenu';
 import styles from './app-top-bars.module.css';
 
-export type NavSection = 'inicio' | 'notificacoes' | 'perfil';
+export type NavSection = 'inicio' | 'buscar' | 'notificacoes' | 'perfil';
 
 interface NavProps {
   current?: NavSection;
@@ -52,7 +52,7 @@ export function DesktopNavActions({ current, unread, name, username, avatarUrl }
   );
 }
 
-/** Barra de abas fixa embaixo, só no celular: Início, Notificações e Perfil. */
+/** Barra de abas fixa embaixo, só no celular: Início, Buscar, Notificações e Perfil. */
 export function MobileTabBar({ current, unread, username }: NavProps & { username: string }) {
   return (
     <TabBar
@@ -61,6 +61,7 @@ export function MobileTabBar({ current, unread, username }: NavProps & { usernam
       linkComponent={Link}
       items={[
         { label: t.home, icon: 'home', href: '/', active: current === 'inicio' },
+        { label: t.search, icon: 'search', href: '/buscar', active: current === 'buscar' },
         { label: t.notifications, icon: 'notifications', href: '/notificacoes', active: current === 'notificacoes', badge: unread, badgeLabel: t.unreadCount(unread) },
         { label: t.profile, icon: 'person', href: `/perfil/${username}`, active: current === 'perfil' },
       ]}
