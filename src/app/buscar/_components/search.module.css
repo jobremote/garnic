@@ -1,0 +1,62 @@
+.title {
+  margin: 0;
+  font: var(--nds-type-title);
+  letter-spacing: var(--nds-type-title-tracking);
+  overflow-wrap: anywhere;
+}
+.card {
+  box-sizing: border-box;
+  padding: var(--nds-space-inset-lg) var(--nds-space-inset-xl);
+  background: var(--nds-surface-raised);
+}
+.nothing {
+  margin: 0 0 var(--nds-space-gap-sm);
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  overflow-wrap: anywhere;
+}
+.muted {
+  margin: 0;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-text-secondary);
+}
+.error {
+  margin: 0;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-text-primary);
+}
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nds-space-gap-sm);
+}
+
+/* No desktop o campo é o da barra superior. */
+.pageField {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .pageField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nds-space-gap-sm);
+  }
+  .fieldLabel {
+    margin: 0;
+    font: var(--nds-type-label);
+    letter-spacing: var(--nds-type-label-tracking);
+  }
+  /* O título continua para o leitor de tela; na tela, o campo já diz onde a pessoa está. */
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

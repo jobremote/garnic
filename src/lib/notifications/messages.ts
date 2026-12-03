@@ -1,6 +1,7 @@
 /** Textos da navegação e das notificações (decisão de 30/11/2026). Marcados com `// novo` os que ainda não estão no Figma. */
 
 export const navMessages = {
+  search: 'Buscar',
   navLabel: 'Navegação principal',
   brandLabel: 'Garnic, ir para o início',
   home: 'Início',

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { MobileTopBar, TopBar } from 'nogasds';
+import { SearchBox } from '@/app/buscar/_components/SearchBox';
 import type { CurrentUser } from '@/lib/auth/current-user';
 import { getDb } from '@/lib/db';
 import { navMessages as t } from '@/lib/notifications/messages';
@@ -12,11 +13,11 @@ import styles from './app-top-bars.module.css';
 export type { NavSection };
 
 /**
- * Navegação de quem está logado (decisão de 30/11/2026). Desktop: barra superior com a marca (leva ao feed), Início,
- * Notificações com o número de não lidas e o menu do avatar. Celular: barra superior com a marca e o avatar, e a barra
- * de abas fixa embaixo (Início, Notificações e Perfil).
+ * Navegação de quem está logado (decisão de 30/11/2026). Desktop: barra superior com a marca (leva ao feed), a busca,
+ * Início, Notificações com o número de não lidas e o menu do avatar. Celular: barra superior com a marca e o avatar, e a barra
+ * de abas fixa embaixo (Início, Buscar, Notificações e Perfil).
  */
-export function AppTopBars({ viewer, current }: { viewer: CurrentUser; current?: NavSection }) {
+export function AppTopBars({ viewer, current, query }: { viewer: CurrentUser; current?: NavSection; /** Texto da busca, em `/buscar`. */ query?: string }) {
   // Não espera: o número do sino chega pela barra quando ficar pronto (C6).
   const unread = getDb()
     .then((db) => unreadNotificationCount(db, viewer.id))
@@ -32,6 +33,7 @@ export function AppTopBars({ viewer, current }: { viewer: CurrentUser; current?:
       <TopBar
         className={styles.desktopOnly}
         brand={brand}
+        search={<SearchBox initialQuery={query} />}
         actions={<DesktopNav current={current} unread={unread} name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />}
       />
       <MobileTopBar className={styles.mobileOnly} brand={brand} actions={<AccountMenu name={viewer.name} username={viewer.username} avatarUrl={avatarUrl} />} />

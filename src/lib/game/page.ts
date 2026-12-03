@@ -19,7 +19,7 @@ export { gamePath } from './path';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,199}$/;
 
-/** Acha o jogo pelo endereço. Só existem páginas de jogos que já estão no Garnic (alguém adicionou ou marcou). */
+/** Acha o jogo pelo endereço. Só existem páginas de jogos que já estão no Garnic (alguém adicionou, marcou ou abriu pela busca). */
 export async function findGame(db: Db, key: string): Promise<Game | null> {
   const value = key.trim().toLowerCase();
   if (/^\d{1,10}$/.test(value)) {
