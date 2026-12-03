@@ -1,18 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { CoverCard, ItemCard, SearchField, SegmentedControl, Select, type TagColor } from 'nogasds';
 import { arrangeGallery, GALLERY_SORTS, isGallerySort, type GallerySort } from '@/lib/shelf/gallery';
 import { galleryMessages as t, tagMessages as tm } from '@/lib/shelf/messages';
 import type { ShelfStatus } from '@/lib/shelf/status';
+import { EntryViewModal } from './EntryViewModal';
 import styles from './shelf-gallery.module.css';
 
 /** Um jogo da galeria, só com o que a tela precisa. */
 export interface GalleryCard {
   entryId: string;
   name: string;
-  href: string;
   coverUrl?: string;
   thumbUrl?: string;
   platform: string | null;
@@ -48,6 +49,9 @@ export function ShelfGallery({
   const [query, setQuery] = useState('');
   const [tagId, setTagId] = useState(initialTagId);
   const [view, setView] = useState<View>('grid');
+  /** Entrada aberta (a mesma janela do kanban; decisão de 03/12/2026). */
+  const [opened, setOpened] = useState<string | null>(null);
+  const router = useRouter();
   const shown = useMemo(() => arrangeGallery(cards, { sort, query, tagId }), [cards, sort, query, tagId]);
   const tagById = new Map(tags.map((tag) => [tag.id, tag]));
   const detail = (card: GalleryCard) =>
@@ -109,7 +113,7 @@ export function ShelfGallery({
         <ul className={view === 'grid' ? styles.grid : styles.list} aria-label={t.title(status)}>
           {shown.map((card) => (
             <li key={card.entryId}>
-              <Link className={styles.item} href={card.href}>
+              <button type="button" className={styles.item} onClick={() => setOpened(card.entryId)}>
                 {view === 'grid' ? (
                   <CoverCard title={card.name} detail={detail(card)} rating={card.rating ?? undefined} src={card.coverUrl} />
                 ) : (
@@ -125,11 +129,20 @@ export function ShelfGallery({
                     })}
                   />
                 )}
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
       )}
+      {opened ? (
+        <EntryViewModal
+          key={opened}
+          entryId={opened}
+          onClose={() => setOpened(null)}
+          onEdit={(entryId) => router.push(`${profileHref}?editar=${entryId}`)}
+          onReported={() => setOpened(null)}
+        />
+      ) : null}
     </section>
   );
 }

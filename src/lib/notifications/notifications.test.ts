@@ -119,12 +119,12 @@ describe('notificações', () => {
     expect(list.map((item) => item.unread)).toEqual([true, false, false]);
   });
 
-  it('só os últimos 90 dias', async () => {
+  it('só os últimos 30 dias', async () => {
     const me = await account('Eu');
     const ana = await account('Ana');
     const post = await postBy(me);
     await comment(ana, post, 'Antigo', 1);
-    expect(await listNotifications(db, me, new Date(T0.getTime() + 91 * 24 * 60 * 60_000))).toHaveLength(0);
+    expect(await listNotifications(db, me, new Date(T0.getTime() + 31 * 24 * 60 * 60_000))).toHaveLength(0);
   });
 });
 

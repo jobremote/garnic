@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { registerUser } from '@/lib/auth/users';
 import type { Db } from '@/lib/db/connect';
-import { postGames, users } from '@/lib/db/schema';
+import { postGames, shelfEntries, users } from '@/lib/db/schema';
 import type { IgdbGame } from '@/lib/igdb/igdb';
 import { addToShelf } from '@/lib/shelf/shelf';
 import { createTestDb, validSignup } from '@/test/db';
@@ -193,7 +193,7 @@ describe('criar, editar e excluir post', () => {
 });
 
 describe('abas do feed', () => {
-  it('Seguindo mostra os posts de quem a pessoa segue e os próprios, do mais recente para o mais antigo', async () => {
+  it('Seguindo mostra só os posts de quem a pessoa segue (os próprios ficam no perfil)', async () => {
     const eu = await account();
     const amiga = await account();
     const estranha = await account();
@@ -202,7 +202,7 @@ describe('abas do feed', () => {
     await createPost(db, estranha, { body: 'da estranha' }, after(2000));
     await createPost(db, eu, { body: 'meu' }, after(3000));
     const bodies = (await listPosts(db, { kind: 'following', viewerId: eu })).posts.map((post) => post.body);
-    expect(bodies).toEqual(['meu', 'da amiga']);
+    expect(bodies).toEqual(['da amiga']);
   });
 
   it('Meus jogos mostra posts que marcam jogos em Quero jogar, Jogando ou Zerado; Parado não entra', async () => {
@@ -321,6 +321,26 @@ describe('seguir', () => {
     expect(ids).not.toContain(seguida);
     expect(ids).not.toContain(eu);
     expect(ids).not.toContain(naoValidada);
+  });
+});
+
+describe('Quem seguir por relevância', () => {
+  it('mais jogos, depois mais reviews, depois mais seguidores', async () => {
+    const eu = await account();
+    const poucos = await account();
+    const muitos = await account();
+    const comReview = await account();
+    const popular = await account();
+    const seguidor = await account();
+    await addToShelf(db, poucos, game(701), 'jogando', T0);
+    for (const id of [702, 703]) await addToShelf(db, muitos, game(id), 'jogando', T0);
+    for (const id of [704, 705]) await addToShelf(db, comReview, game(id), 'jogando', T0);
+    await db.update(shelfEntries).set({ review: 'Ótimo' }).where(eq(shelfEntries.userId, comReview));
+    for (const id of [706, 707]) await addToShelf(db, popular, game(id), 'jogando', T0);
+    await followUser(db, seguidor, popular);
+    const mine = new Set([comReview, popular, muitos, poucos]);
+    const ids = (await suggestedUsers(db, eu, 1000)).map((user) => user.id).filter((id) => mine.has(id));
+    expect(ids).toEqual([comReview, popular, muitos, poucos]);
   });
 });
 

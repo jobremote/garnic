@@ -9,8 +9,9 @@ import type { UploadMode } from '@/app/perfil/_components/upload-image';
 import { loadMorePostsAction } from '../actions';
 import styles from '../feed.module.css';
 import { PostCard } from './PostCard';
+import { useInfiniteScroll } from './use-infinite-scroll';
 
-/** Lista de posts do mais recente para o mais antigo, com "Ver mais" para as páginas seguintes (sem algoritmo). */
+/** Lista de posts do mais recente para o mais antigo, com rolagem infinita para as páginas seguintes (sem algoritmo). */
 export function FeedList({
   initial,
   next,
@@ -44,6 +45,8 @@ export function FeedList({
     setCursor(result.next);
   }
 
+  const { sentinel, supported } = useInfiniteScroll({ enabled: Boolean(cursor) && !loading && !failed, watch: cursor, onLoadMore: () => void more() });
+
   return (
     <>
       <ul className={styles.list} aria-label={label}>
@@ -54,10 +57,18 @@ export function FeedList({
         ))}
       </ul>
       {cursor ? (
-        <div className={styles.more}>
-          <Button variant="outline" onClick={() => void more()} disabled={loading}>
-            {loading ? t.loadingMore : t.loadMore}
-          </Button>
+        <div className={styles.more} ref={sentinel}>
+          {supported && !failed ? (
+            loading ? (
+              <p className={styles.muted} role="status">
+                {t.loadingMore}
+              </p>
+            ) : null
+          ) : (
+            <Button variant="outline" onClick={() => void more()} disabled={loading}>
+              {loading ? t.loadingMore : t.loadMore}
+            </Button>
+          )}
           {failed ? (
             <p className={styles.error} role="alert">
               {t.loadMoreError}

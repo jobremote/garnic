@@ -9,8 +9,8 @@ import { comments, follows, postLikes, posts, users } from '@/lib/db/schema';
  * `users.notifications_seen_at` conta como não lido; abrir a página de notificações marca tudo como lido.
  */
 
-/** Só os últimos 90 dias entram na lista. */
-export const NOTIFICATION_WINDOW_DAYS = 90;
+/** Só os últimos 30 dias entram na lista (decisão de 03/12/2026; antes eram 90). */
+export const NOTIFICATION_WINDOW_DAYS = 30;
 /** Até quantas notificações a página mostra (as mais recentes). */
 export const NOTIFICATIONS_LIMIT = 50;
 /** Limite de linhas lidas por tipo antes de agrupar (proteção contra posts com milhares de curtidas). */

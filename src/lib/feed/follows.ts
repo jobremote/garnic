@@ -1,6 +1,6 @@
 import { and, count, desc, eq, isNotNull, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '@/lib/db/connect';
-import { follows, users } from '@/lib/db/schema';
+import { follows, shelfEntries, users } from '@/lib/db/schema';
 
 /** Seguir e deixar de seguir (`01_produto/regras-de-negocio/feed.md`). Perfil sempre público: seguir não exige aprovação. */
 
@@ -53,8 +53,8 @@ export interface SuggestedUser {
 }
 
 /**
- * "Quem seguir": contas validadas que a pessoa ainda não segue, das mais novas para as mais antigas. Sem algoritmo de
- * recomendação no MVP.
+ * "Quem seguir": contas validadas que a pessoa ainda não segue, das mais relevantes para as menos (decisão de
+ * 03/12/2026): mais jogos no Game Shelf, depois mais reviews, depois mais seguidores; empate fica com a mais nova.
  */
 export async function suggestedUsers(db: Db, viewerId: string, limit = 5): Promise<SuggestedUser[]> {
   const followed = db.select({ id: follows.followeeId }).from(follows).where(eq(follows.followerId, viewerId));
@@ -62,6 +62,11 @@ export async function suggestedUsers(db: Db, viewerId: string, limit = 5): Promi
     .select({ id: users.id, name: users.name, username: users.username, avatarKey: users.avatarKey })
     .from(users)
     .where(and(isNotNull(users.emailVerifiedAt), sql`${users.id} <> ${viewerId}`, notInArray(users.id, followed)))
-    .orderBy(desc(users.createdAt))
+    .orderBy(
+      desc(sql`(select count(*) from ${shelfEntries} where ${shelfEntries.userId} = ${users.id})`),
+      desc(sql`(select count(*) from ${shelfEntries} where ${shelfEntries.userId} = ${users.id} and coalesce(trim(${shelfEntries.review}), '') <> '')`),
+      desc(sql`(select count(*) from ${follows} f2 where f2.followee_id = ${users.id})`),
+      desc(users.createdAt),
+    )
     .limit(limit);
 }

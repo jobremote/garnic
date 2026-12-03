@@ -67,7 +67,7 @@ async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
         meta={hasMeta ? <GameMeta year={year ?? undefined} platforms={game.platforms} /> : undefined}
         badges={game.genres.length > 0 ? game.genres.map((genre) => <Badge key={genre}>{genre}</Badge>) : undefined}
         credits={credits ?? undefined}
-        actions={<GameHeroActions igdbId={game.igdbId} gameName={game.name} username={viewer.username} entry={entry} />}
+        actions={<GameHeroActions igdbId={game.igdbId} gameName={game.name} username={viewer.username} author={{ name: viewer.name, username: viewer.username, avatarUrl: mediaUrl(viewer.avatarKey) }} entry={entry} />}
       />
       <main className={styles.layout}>
         <aside className={styles.side}>

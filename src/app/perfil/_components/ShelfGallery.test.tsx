@@ -5,7 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { GameShelf, type ShelfData } from './GameShelf';
 import { ShelfGallery, type GalleryCard } from './ShelfGallery';
 
-vi.mock('../shelf-actions', () => ({}));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('../shelf-actions', () => ({
+  viewEntryAction: vi.fn().mockResolvedValue({ ok: true, entry: { entryId: 'g1', own: true, name: 'Elden Ring', tags: [], reportedByViewer: false, started: { month: null, year: null }, ended: { month: null, year: null } } }),
+  reportScreenshotAction: vi.fn(),
+}));
 
 const many = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ entryId: `e${index}`, name: `Jogo ${index + 1}`, detail: '', tags: [] }));
@@ -31,7 +36,6 @@ describe('kanban: até 10 jogos por coluna', () => {
 const card = (name: string, position: number, extra: Partial<GalleryCard> = {}): GalleryCard => ({
   entryId: `g${position}`,
   name,
-  href: `/jogo/${position}`,
   platform: null,
   rating: null,
   position,
@@ -57,7 +61,7 @@ const gallery = (initialTagId = '') => (
     profileHref="/perfil/ana"
   />
 );
-const order = () => within(screen.getByRole('list', { name: 'Zerado' })).getAllByRole('link').map((link) => link.textContent);
+const order = () => within(screen.getByRole('list', { name: 'Zerado' })).getAllByRole('button').map((item) => item.textContent);
 
 describe('galeria "Ver todos"', () => {
   it('abre pela data de zeramento, com volta ao perfil e o total', () => {
@@ -81,6 +85,15 @@ describe('galeria "Ver todos"', () => {
     expect(order()).toHaveLength(2);
     await user.click(screen.getByRole('radio', { name: 'Lista' }));
     expect(screen.getAllByRole('list', { name: 'Coleções' }).length).toBeGreaterThan(0);
+  });
+
+  it('clicar num jogo abre a entrada (como no kanban) e a dona edita pelo perfil', async () => {
+    const user = userEvent.setup();
+    render(gallery());
+    await user.click(within(screen.getByRole('list', { name: 'Zerado' })).getAllByRole('button')[0]);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Editar entrada' }));
+    expect(push).toHaveBeenCalledWith('/perfil/ana?editar=g1');
   });
 
   it('o link do kanban já chega com a coleção filtrada; sem resultado explica', async () => {
