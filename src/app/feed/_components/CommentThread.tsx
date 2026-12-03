@@ -9,9 +9,10 @@ import { createCommentAction, loadCommentsAction } from '../comment-actions';
 import styles from '../feed.module.css';
 import { CommentForm } from './CommentForm';
 import { CommentItem } from './CommentItem';
+import { useInfiniteScroll } from './use-infinite-scroll';
 
 /**
- * Comentários da página do post: campo para comentar, a lista do mais antigo para o mais novo (20 por vez, "Ver mais")
+ * Comentários da página do post: campo para comentar, a lista do mais antigo para o mais novo (20 por vez, rolagem infinita)
  * e as respostas de 1 nível. Depois de qualquer mudança a lista é recarregada do servidor (com tudo o que já estava aberto).
  */
 export function CommentThread({ postId, initial, next, total }: { postId: string; initial: CommentView[]; next: string | null; total: number }) {
@@ -42,6 +43,8 @@ export function CommentThread({ postId, initial, next, total }: { postId: string
     setCursor(result.next);
   }
 
+  const { sentinel, supported } = useInfiniteScroll({ enabled: Boolean(cursor) && !loading && !failed, watch: cursor, onLoadMore: () => void more() });
+
   return (
     <section className={styles.comments} aria-labelledby="comentarios-titulo">
       <h2 id="comentarios-titulo" className={styles.sectionTitle}>
@@ -69,10 +72,18 @@ export function CommentThread({ postId, initial, next, total }: { postId: string
         </div>
       )}
       {cursor ? (
-        <div className={styles.more}>
-          <Button variant="outline" onClick={() => void more()} disabled={loading}>
-            {loading ? t.loadingMore : t.commentsLoadMore}
-          </Button>
+        <div className={styles.more} ref={sentinel}>
+          {supported && !failed ? (
+            loading ? (
+              <p className={styles.muted} role="status">
+                {t.loadingMore}
+              </p>
+            ) : null
+          ) : (
+            <Button variant="outline" onClick={() => void more()} disabled={loading}>
+              {loading ? t.loadingMore : t.commentsLoadMore}
+            </Button>
+          )}
           {failed ? (
             <p className={styles.error} role="alert">
               {t.commentsLoadError}

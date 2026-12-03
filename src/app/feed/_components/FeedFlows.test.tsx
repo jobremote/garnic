@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PostView } from '@/lib/feed/view';
@@ -401,6 +401,30 @@ describe('lista do feed', () => {
     await user.click(screen.getByRole('button', { name: 'Ver mais' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar mais posts');
     expect(screen.getByRole('button', { name: 'Ver mais' })).toBeEnabled();
+  });
+});
+
+describe('rolagem infinita', () => {
+  it('carrega a próxima página quando o fim da lista chega perto da tela, sem botão', async () => {
+    let trigger: () => void = () => {};
+    class FakeObserver {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        trigger = () => callback([{ isIntersecting: true }]);
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    try {
+      actions.loadMorePostsAction.mockResolvedValue({ ok: true, posts: [post({ id: 'p2', body: 'Mais antigo' })], next: null });
+      render(<FeedList initial={[post()]} next="cursor-1" scope={{ kind: 'following' }} viewerId="v" uploadMode="local" label="Seguindo" />);
+      expect(screen.queryByRole('button', { name: 'Ver mais' })).toBeNull();
+      act(() => trigger());
+      expect(await screen.findByText('Mais antigo')).toBeInTheDocument();
+      expect(actions.loadMorePostsAction).toHaveBeenCalledWith({ kind: 'following' }, 'cursor-1');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

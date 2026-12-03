@@ -221,11 +221,8 @@ export interface FeedPage {
 function condition(filter: FeedFilter): SQL | undefined {
   switch (filter.kind) {
     case 'following':
-      // Seguindo: quem a pessoa segue e os próprios posts (para ela ver o que acabou de publicar).
-      return or(
-        eq(posts.userId, filter.viewerId),
-        inArray(posts.userId, sql`(select ${follows.followeeId} from ${follows} where ${follows.followerId} = ${filter.viewerId})`),
-      );
+      // Seguindo: só quem a pessoa segue. Os próprios posts ficam no perfil (decisão de 03/12/2026).
+      return inArray(posts.userId, sql`(select ${follows.followeeId} from ${follows} where ${follows.followerId} = ${filter.viewerId})`);
     case 'my-games':
       // Entra o post que marca QUALQUER jogo do Game Shelf de quem vê em Quero jogar, Jogando ou Zerado. Só conteúdo:
       // atividades entram só se forem review (decisão de 26/11/2026).

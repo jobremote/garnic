@@ -37,6 +37,16 @@ describe('ações do cabeçalho', () => {
     expect(screen.getByRole('link', { name: 'Editar' })).toHaveAttribute('href', `/perfil/leo?editar=${ENTRY}`);
   });
 
+  it('ao adicionar oferece compartilhar a atividade no feed', async () => {
+    const user = userEvent.setup();
+    shelf.addGameAction.mockResolvedValue({ ok: true, entryId: ENTRY, gameName: 'Celeste', status: 'jogando', alreadyOnShelf: false, activity: { id: 'act-1', kind: 'started' } });
+    render(<GameHeroActions igdbId={26226} gameName="Celeste" username="leo" entry={null} />);
+    await user.click(screen.getByRole('button', { name: 'Adicionar ao Game Shelf' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Adicionar' }));
+    expect(await screen.findByText(/Quer compartilhar isso no seu feed?/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeInTheDocument();
+  });
+
   it('erro ao adicionar avisa e mantém o botão', async () => {
     const user = userEvent.setup();
     shelf.addGameAction.mockResolvedValue({ ok: false, error: 'unavailable' });

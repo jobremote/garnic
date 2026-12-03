@@ -5,7 +5,6 @@ import { AppFooter } from '@/app/_components/AppFooter';
 import { AppTopBars } from '@/app/_components/AppTopBars';
 import { requireViewer } from '@/lib/auth/current-user';
 import { getDb } from '@/lib/db';
-import { gamePath } from '@/lib/game/path';
 import { coverUrl } from '@/lib/igdb/igdb';
 import { getPublicProfile } from '@/lib/profile/profile';
 import { defaultGallerySort } from '@/lib/shelf/gallery';
@@ -35,7 +34,6 @@ async function Gallery({ params, searchParams }: { params: Promise<{ username: s
   const cards: GalleryCard[] = items.map((item) => ({
     entryId: item.entryId,
     name: item.game.name,
-    href: gamePath(item.game),
     coverUrl: coverUrl(item.game.coverImageId, 'cover_big'),
     thumbUrl: coverUrl(item.game.coverImageId, 'cover_small'),
     platform: item.platform,

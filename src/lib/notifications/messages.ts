@@ -17,7 +17,7 @@ export const notificationMessages = {
   title: 'Notificações',
   empty: 'Nenhuma notificação ainda.',
   emptyText: 'Quando alguém curtir ou comentar seus posts, responder seus comentários ou seguir você, aparece aqui.',
-  window: 'Mostramos os avisos dos últimos 90 dias.',
+  window: 'Mostramos os avisos dos últimos 30 dias.',
   unread: 'Não lida',
   /** A frase vem em partes para o nome ficar em destaque. */
   postLike: (others: number) =>
