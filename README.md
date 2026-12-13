@@ -82,7 +82,7 @@ src/
   lib/
     auth/              regras de cadastro, código, sessão e senha (sem dependência do Next)
     db/                esquema, conexão (Neon ou PGlite) e migrações
-    email/             envio de e-mail (hoje só o de desenvolvimento)
+    email/             envio de e-mail (caixa de desenvolvimento e Resend em produção)
 drizzle/               migrações SQL
 ```
 
@@ -103,5 +103,5 @@ Branch própria, pull request para `develop` (homologação), pull request para 
 ## Publicação (Vercel e Neon)
 
 - `develop` é a homologação e `main` é a produção; as duas rodam as migrações do Neon no build (`npm run build:deploy`). Pull requests só geram o build.
-- Variáveis de cada ambiente (veja `.env.example`): `AUTH_SECRET`, `DATABASE_URL`, `EMAIL_PROVIDER`, `APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `BLOB_STORE_ID` (criada pela Vercel ao ligar o Blob store público ao projeto, nos ambientes escolhidos; a autenticação é por OIDC, sem token fixo; sem o Blob não há envio de imagem).
+- Variáveis de cada ambiente (veja `.env.example`): `AUTH_SECRET`, `DATABASE_URL`, `EMAIL_PROVIDER` (só na homologação), `RESEND_API_KEY` e `EMAIL_FROM` (só na produção), `APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `BLOB_STORE_ID` (criada pela Vercel ao ligar o Blob store público ao projeto, nos ambientes escolhidos; a autenticação é por OIDC, sem token fixo; sem o Blob não há envio de imagem).
 - Na Vercel o app roda como produção: o Google simulado (`/dev/google`) não existe e as variáveis acima são obrigatórias. Na homologação, `EMAIL_PROVIDER=dev` mostra os e-mails em `/dev/emails`.
