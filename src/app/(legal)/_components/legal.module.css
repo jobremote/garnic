@@ -1,0 +1,88 @@
+/* Páginas de texto longo (Termos e Privacidade). Só tokens semânticos do NogasDS; a coluna de leitura tem 720. */
+.page {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--nds-space-inset-3xl) var(--nds-space-inset-xl);
+  font: var(--nds-type-body);
+  letter-spacing: var(--nds-type-body-tracking);
+  color: var(--nds-text-secondary);
+  overflow-wrap: break-word;
+}
+
+.header {
+  margin-bottom: var(--nds-space-inset-2xl);
+}
+
+.brand {
+  margin: 0;
+  font: var(--nds-type-overline);
+  letter-spacing: var(--nds-type-overline-tracking);
+  color: var(--nds-text-muted);
+}
+
+.title {
+  margin: 0 0 var(--nds-space-inset-xl);
+  font: var(--nds-type-headline);
+  letter-spacing: var(--nds-type-headline-tracking);
+  color: var(--nds-text-primary);
+}
+
+.page h2 {
+  margin: var(--nds-space-inset-2xl) 0 0;
+  font: var(--nds-type-subtitle);
+  letter-spacing: var(--nds-type-subtitle-tracking);
+  color: var(--nds-text-primary);
+}
+
+.page strong {
+  color: var(--nds-text-primary);
+}
+
+.page table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+}
+
+.page th,
+.page td {
+  padding: var(--nds-space-inset-xl) var(--nds-space-inset-xl) var(--nds-space-inset-xl) 0;
+  border-bottom: 1px solid var(--nds-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.page th {
+  color: var(--nds-text-primary);
+}
+
+/* Celular: cada linha da tabela vira um bloco, com o nome da coluna antes do valor. */
+@media (max-width: 600px) {
+  .page thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .page table,
+  .page tbody,
+  .page tr,
+  .page td {
+    display: block;
+  }
+  .page tr {
+    padding: var(--nds-space-inset-xl) 0;
+    border-bottom: 1px solid var(--nds-border-subtle);
+  }
+  .page td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .page td::before {
+    content: attr(data-label) ': ';
+    color: var(--nds-text-muted);
+  }
+}
