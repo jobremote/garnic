@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { MobileTopBar, TopBar } from 'nogasds';
 import { SearchBox } from '@/app/buscar/_components/SearchBox';
@@ -25,7 +26,7 @@ export function AppTopBars({ viewer, current, query }: { viewer: CurrentUser; cu
   const avatarUrl = mediaUrl(viewer.avatarKey);
   const brand = (
     <Link href="/" className={styles.brand} aria-label={t.brandLabel}>
-      Garnic
+      <Image src="/logo-garnic.png" alt="" width={186} height={96} className={styles.logo} priority />
     </Link>
   );
   return (

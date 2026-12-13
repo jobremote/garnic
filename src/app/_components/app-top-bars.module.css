@@ -3,6 +3,15 @@
   text-decoration: none;
   border-radius: var(--nds-radius-default);
 }
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 40px;
+}
 .brand:hover {
   opacity: 0.85;
 }
