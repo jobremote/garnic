@@ -1,0 +1,47 @@
+/* Página "não encontrado" (C7). Só tokens semânticos do NogasDS. */
+.page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--nds-surface-base);
+  color: var(--nds-text-primary);
+}
+.top {
+  display: flex;
+  align-items: center;
+  height: var(--nds-size-nav-height);
+  padding: 0 var(--nds-space-inset-xl);
+  border-bottom: var(--nds-stroke-default) solid var(--nds-border-subtle);
+}
+.brand {
+  font: var(--nds-type-title);
+  letter-spacing: var(--nds-type-title-tracking);
+  color: inherit;
+  text-decoration: none;
+}
+.main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nds-space-gap-md);
+  padding: var(--nds-space-inset-3xl) var(--nds-space-inset-xl);
+  text-align: center;
+}
+.code {
+  margin: 0;
+  font: var(--nds-type-display);
+  letter-spacing: var(--nds-type-display-tracking);
+  color: var(--nds-text-muted);
+}
+.title {
+  margin: 0;
+  font: var(--nds-type-headline);
+  letter-spacing: var(--nds-type-headline-tracking);
+}
+.text {
+  margin: 0 0 var(--nds-space-gap-md);
+  font: var(--nds-type-body);
+  color: var(--nds-text-secondary);
+}

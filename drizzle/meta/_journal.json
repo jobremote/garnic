@@ -1,0 +1,132 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794236701509,
+      "tag": "0000_cadastro_e_login",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794242168477,
+      "tag": "0001_recuperar_senha",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794243535701,
+      "tag": "0002_login_com_google",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794318227505,
+      "tag": "0003_perfil",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794402686122,
+      "tag": "0004_game_shelf_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794407783723,
+      "tag": "0005_game_shelf_entrada",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794416275063,
+      "tag": "0006_game_shelf_tags",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794419347440,
+      "tag": "0007_game_shelf_screenshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794425021829,
+      "tag": "0008_capa_posicionavel",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794490329416,
+      "tag": "0009_kanban_ordem",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794591488446,
+      "tag": "0010_feed_posts_e_seguir",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794853994817,
+      "tag": "0011_feed_post_games",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794920925565,
+      "tag": "0012_feed_curtir_e_comentar",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794925364652,
+      "tag": "0013_feed_denuncias",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794941227043,
+      "tag": "0014_feed_atividades",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795787965887,
+      "tag": "0015_pagina_do_jogo",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795794649970,
+      "tag": "0016_data_de_nascimento",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796054487397,
+      "tag": "0017_notificacoes",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+/* Esqueleto de carregamento das páginas (C6). Só tokens semânticos do NogasDS. */
+.page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--nds-surface-base);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nds-size-nav-height);
+  padding: 0 var(--nds-space-inset-xl);
+  border-bottom: var(--nds-stroke-default) solid var(--nds-border-subtle);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-xl);
+  width: 100%;
+  max-width: calc(1040px + 2 * var(--nds-space-inset-xl));
+  margin: 0 auto;
+  padding: var(--nds-space-inset-2xl) var(--nds-space-inset-xl);
+  box-sizing: border-box;
+}
+.narrow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+  padding: var(--nds-space-inset-xl);
+  border: var(--nds-stroke-default) solid var(--nds-border-subtle);
+  background: var(--nds-surface-raised);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--nds-space-gap-md);
+}
+.stack {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--nds-space-gap-sm);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nds-space-gap-lg);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .top,
+  .content {
+    padding-inline: var(--nds-space-inset-md);
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .columns > :nth-child(n + 2) {
+    display: none;
+  }
+}

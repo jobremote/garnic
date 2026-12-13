@@ -1,0 +1,323 @@
+/*
+ * Feed: layout do protótipo ("Feed" no Figma). Desktop 1440 com três colunas (Game Shelf em resumo, feed, quem seguir);
+ * celular em coluna única. Só tokens semânticos do NogasDS.
+ */
+.page {
+  --content-width: 1304px;
+  --content-gutter: var(--nds-space-inset-xl);
+  --nds-top-bar-content-width: var(--content-width);
+  --nds-top-bar-gutter: var(--content-gutter);
+
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--nds-surface-base);
+}
+
+.layout {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 640px) 320px;
+  justify-content: center;
+  align-items: start;
+  gap: var(--nds-space-gap-2xl);
+  width: 100%;
+  max-width: calc(var(--content-width) + 2 * var(--content-gutter));
+  margin: 0 auto;
+  padding: var(--nds-space-inset-2xl) var(--content-gutter) var(--nds-space-inset-4xl);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+}
+
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+  padding: var(--nds-space-inset-xl);
+  border: var(--nds-stroke-default) solid var(--nds-border-subtle);
+  border-radius: var(--nds-radius-default);
+  background: var(--nds-surface-raised);
+}
+
+.sideTitle {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-primary);
+}
+
+.muted {
+  margin: 0;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-text-secondary);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-secondary);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nds-space-gap-md);
+  padding: var(--nds-space-inset-xl);
+  border: var(--nds-stroke-default) solid var(--nds-border-subtle);
+  border-radius: var(--nds-radius-default);
+  background: var(--nds-surface-raised);
+  text-align: center;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nds-space-gap-sm);
+}
+
+/* Post */
+.postBody {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.postImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.authorLink {
+  color: inherit;
+  text-decoration: none;
+}
+.authorLink:hover {
+  text-decoration: underline;
+}
+.authorLink:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: 0;
+}
+.metaLink {
+  color: inherit;
+  text-decoration: none;
+}
+.metaLink:hover {
+  text-decoration: underline;
+}
+.metaLink:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: 0;
+}
+
+/* Criar e editar post */
+.composerWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-sm);
+}
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nds-space-gap-md);
+}
+.gamesCount {
+  font: var(--nds-type-caption);
+  letter-spacing: var(--nds-type-caption-tracking);
+  color: var(--nds-text-muted);
+}
+.preview {
+  position: relative;
+  width: 160px;
+  height: 100px;
+  overflow: hidden;
+  background: var(--nds-surface-sunken);
+}
+.previewRemove {
+  position: absolute;
+  top: var(--nds-space-gap-xs);
+  right: var(--nds-space-gap-xs);
+}
+.toolLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nds-space-gap-sm);
+}
+.error {
+  margin: 0;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-status-danger-fg);
+}
+.hiddenInput {
+  display: none;
+}
+
+/* Janelas */
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+}
+.resultList {
+  margin: 0;
+  padding: 0;
+}
+.hint {
+  margin: 0;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-text-secondary);
+}
+
+@media (max-width: 1100px) {
+  /* Sem espaço para as três colunas: some a lateral de sugestões, mantendo o resumo e o feed. */
+  .layout {
+    grid-template-columns: 240px minmax(0, 640px);
+  }
+  .right {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nds-space-gap-xl);
+    padding: var(--nds-space-inset-lg) var(--nds-space-inset-lg) var(--nds-space-inset-xl);
+  }
+  .left {
+    display: none;
+  }
+}
+
+/* Mídia do post: mesma caixa do componente Post, aqui dentro do aviso de spoiler (que cobre texto e imagem de uma vez). */
+.postMedia {
+  height: 300px;
+  margin-top: var(--nds-space-gap-lg);
+  overflow: hidden;
+  background: var(--nds-surface-sunken);
+}
+.postBody + .postMedia {
+  margin-top: var(--nds-space-gap-lg);
+}
+
+/* O compositor do NogasDS tem largura pensada para o desktop: no celular a barra de ferramentas quebra a linha. */
+.composer :global(.nds-post-composer__actions) {
+  flex-wrap: wrap;
+}
+
+/* Página do post: coluna única, o post e os comentários embaixo. */
+.postLayout {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+  width: 100%;
+  max-width: calc(640px + 2 * var(--content-gutter));
+  margin: 0 auto;
+  padding: var(--nds-space-inset-2xl) var(--content-gutter) var(--nds-space-inset-4xl);
+  box-sizing: border-box;
+}
+.backLink {
+  align-self: flex-start;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+}
+.commentList {
+  display: flex;
+  flex-direction: column;
+}
+.commentForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-sm);
+}
+.commentFormActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--nds-space-gap-sm);
+}
+/* Resposta e campo de resposta: mesmo recuo (avatar de 32 px + vão). */
+.replyForm {
+  padding-left: calc(32px + var(--nds-space-gap-md));
+}
+.commentBody {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Denúncia: opções de motivo e aviso fixo embaixo, no centro. */
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.toast {
+  position: fixed;
+  z-index: 20;
+  bottom: var(--nds-space-inset-xl);
+  left: 50%;
+  width: min(480px, calc(100vw - 2 * var(--nds-space-inset-xl)));
+  transform: translateX(-50%);
+}
+
+/* "@Nome do jogo" no texto do post (C12): link para a página do jogo. */
+.mention {
+  color: var(--nds-link);
+  text-decoration: none;
+}
+.mention:hover {
+  color: var(--nds-link-hover);
+  text-decoration: underline;
+}
+.mention:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: 0;
+}

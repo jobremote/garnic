@@ -1,0 +1,416 @@
+/*
+ * Game Shelf no perfil: kanban, adicionar jogo e aviso. Layout do protótipo ("Game Shelf" no Figma).
+ * Só tokens semânticos do NogasDS.
+ */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--nds-type-overline);
+  letter-spacing: var(--nds-type-overline-tracking);
+  text-transform: uppercase;
+  color: var(--nds-text-muted);
+}
+
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nds-space-gap-lg);
+}
+
+/* Card do kanban: o menu "Mover para" fica no canto de cima, à direita. */
+.card {
+  position: relative;
+}
+.card[draggable='true'] {
+  cursor: grab;
+}
+.card[data-dragging] {
+  opacity: 0.4;
+}
+.cardMenu {
+  position: absolute;
+  top: var(--nds-space-gap-xs);
+  right: var(--nds-space-gap-xs);
+}
+
+/* Coluna que vai receber o card arrastado: borda tracejada. */
+.dropTarget {
+  outline: var(--nds-stroke-default) dashed var(--nds-border-strong);
+  outline-offset: calc(var(--nds-stroke-default) * -1);
+}
+
+/* Linha branca entre os cards: onde o card arrastado vai ficar. */
+.dropLine {
+  flex: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--nds-text-primary, #fff);
+  pointer-events: none;
+}
+
+/* Aviso: fixo embaixo, no centro. */
+.toast {
+  position: fixed;
+  z-index: 20;
+  bottom: var(--nds-space-inset-xl);
+  left: 50%;
+  width: min(480px, calc(100vw - 2 * var(--nds-space-inset-xl)));
+  transform: translateX(-50%);
+}
+
+/* Adicionar jogo */
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+}
+.resultList {
+  margin: 0;
+  padding: 0;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  margin-bottom: var(--nds-space-gap-md);
+  padding: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-primary);
+}
+.hint {
+  margin: 0;
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-text-secondary);
+}
+
+@media (max-width: 640px) {
+  /* Celular: colunas lado a lado, com rolagem para o lado. */
+  /* Carrossel: a lista encaixa de coluna em coluna e o dedo rola com inércia. */
+  .kanban {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: var(--nds-space-inset-sm);
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .kanban > * {
+    flex: 0 0 min(280px, 84vw);
+    scroll-snap-align: start;
+  }
+  /* Arrastando um card: sem encaixe. O encaixe obrigatório desfaz a rolagem automática da borda a cada passo, e o
+     carrossel não andava (Samsung S25, Chrome). Ao soltar, o encaixe volta e a lista se ajusta à coluna mais próxima. */
+  .kanban[data-dragging] {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+}
+
+/* Editar entrada e pop-up do Zerado */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+  padding-top: var(--nds-space-inset-lg);
+}
+.panel[hidden] {
+  display: none;
+}
+.gameHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--nds-space-gap-md);
+}
+.gameCover {
+  flex: none;
+  width: 48px;
+  height: 64px;
+  overflow: hidden;
+  background: var(--nds-surface-sunken);
+}
+.gameCover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gameLink {
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-link);
+}
+
+.gameName {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+}
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-sm);
+}
+.fieldLabel {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-primary);
+}
+.fieldError {
+  margin: 0;
+  font: var(--nds-type-caption);
+  letter-spacing: var(--nds-type-caption-tracking);
+  color: var(--nds-status-danger-fg);
+}
+.ratingRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--nds-space-gap-md);
+}
+.igdbTimes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-sm);
+  padding: var(--nds-space-inset-lg);
+  border: var(--nds-stroke-default) solid var(--nds-border-subtle);
+  background: var(--nds-surface-sunken);
+}
+.timesList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nds-space-gap-xl);
+  margin: 0;
+}
+.timesList > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-xs);
+}
+.timesList dt {
+  font: var(--nds-type-caption);
+  letter-spacing: var(--nds-type-caption-tracking);
+  color: var(--nds-text-secondary);
+}
+.timesList dd {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+}
+/* Rodapé da edição: "Remover" à esquerda, Cancelar e Salvar à direita (empilha no celular). */
+.entryFooter {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nds-space-gap-md);
+}
+.entryFooterEnd {
+  display: flex;
+  gap: var(--nds-space-gap-md);
+}
+@media (max-width: 640px) {
+  .entryFooter {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .entryFooterEnd > * {
+    flex: 1 1 0;
+  }
+}
+
+/* Tags */
+.tagChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nds-space-gap-sm);
+}
+.miniCreator {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-lg);
+  padding: var(--nds-space-inset-lg);
+  border: var(--nds-stroke-default) solid var(--nds-border-subtle);
+  background: var(--nds-surface-sunken);
+}
+.tagList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tagRow {
+  display: flex;
+  align-items: center;
+  gap: var(--nds-space-gap-md);
+  padding: var(--nds-space-inset-md) 0;
+  border-bottom: var(--nds-stroke-default) solid var(--nds-border-subtle);
+}
+.tagRow .tagChip {
+  flex: 0 1 auto;
+}
+.tagRow .hint {
+  flex: 1 1 auto;
+}
+/* Filtro por tag e "Gerenciar tags", acima das colunas. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nds-space-gap-sm);
+}
+
+/* Ver a entrada (todas as pessoas) e screenshot */
+.cardOpen {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cardOpen:focus-visible {
+  outline: var(--nds-stroke-focus) solid var(--nds-focus-ring);
+  outline-offset: calc(var(--nds-stroke-focus) * -1);
+}
+.cardMenu {
+  z-index: 1;
+}
+.viewShot {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  background: var(--nds-surface-sunken);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nds-space-gap-xl);
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-xs);
+}
+.facts dt {
+  font: var(--nds-type-caption);
+  letter-spacing: var(--nds-type-caption-tracking);
+  color: var(--nds-text-secondary);
+}
+.facts dd {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+}
+.reviewText {
+  margin: 0;
+  padding: var(--nds-space-inset-lg);
+  font: var(--nds-type-body);
+  letter-spacing: var(--nds-type-body-tracking);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "Gerenciar tags" fica embaixo do kanban. */
+.manageRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Tela de toque: segurar o card para arrastar não pode abrir o menu do sistema nem selecionar texto. */
+@media (pointer: coarse) {
+  .card {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .card[data-dragging] {
+    opacity: 0.35;
+  }
+  .dropTarget {
+    scroll-snap-align: none;
+  }
+}
+
+/* Atividade recente da entrada (compartilhar atividade) */
+.recentActivity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+  padding-top: var(--nds-space-inset-lg);
+  border-top: var(--nds-stroke-default) solid var(--nds-border-subtle);
+}
+.recentTitle {
+  margin: 0;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-primary);
+}
+.recentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nds-space-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recentRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nds-space-gap-md);
+}
+.recentText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--nds-space-gap-xs);
+  font: var(--nds-type-small);
+  letter-spacing: var(--nds-type-small-tracking);
+  color: var(--nds-text-primary);
+}
+.recentShared {
+  flex: none;
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-text-secondary);
+}
+
+/* "Ver todos os N jogos" no pé da coluna (decisão de 30/11/2026). */
+.seeAll {
+  font: var(--nds-type-label);
+  letter-spacing: var(--nds-type-label-tracking);
+  color: var(--nds-link);
+  text-decoration: none;
+}
+.seeAll:hover {
+  color: var(--nds-link-hover);
+  text-decoration: underline;
+}
+
+/* C9 (30/11/2026): cada coluna com a altura do próprio conteúdo; enquanto um card é arrastado, todas esticam até a
+   mais alta, para a área de soltar continuar grande. */
+.kanban {
+  align-items: start;
+}
+.kanban[data-dragging] {
+  align-items: stretch;
+}

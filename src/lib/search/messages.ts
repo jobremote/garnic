@@ -1,0 +1,22 @@
+/** Textos da busca de jogos e pessoas. */
+export const searchMessages = {
+  title: 'Buscar',
+  field: 'Buscar jogos e pessoas',
+  preview: 'Prévia da busca',
+  clear: 'Limpar busca',
+  people: 'Pessoas',
+  games: 'Jogos',
+  resultsFor: (query: string) => `Resultados para “${query}”`,
+  nothingFor: (query: string) => `Nenhum resultado para “${query}”`,
+  nothingHint: 'Confira a escrita ou tente outro nome.',
+  minLetters: 'Digite pelo menos 2 letras.',
+  searching: 'Buscando…',
+  seeAll: 'Ver todos os resultados',
+  morePeople: 'Ver mais pessoas',
+  moreGames: 'Ver mais jogos',
+  loadingMore: 'Carregando…',
+  opening: 'Abrindo…',
+  failed: 'A busca falhou. Tente de novo em instantes.',
+  gamesUnavailable: 'A busca de jogos está fora do ar agora. Tente de novo em instantes.',
+  openFailed: 'Não foi possível abrir o jogo agora. Tente de novo em instantes.',
+};
