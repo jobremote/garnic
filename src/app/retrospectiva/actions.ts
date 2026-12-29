@@ -14,7 +14,11 @@ async function requireUser() {
   return user;
 }
 
-const refresh = () => revalidatePath('/perfil/[username]', 'page');
+/** O banner aparece no perfil e no início. */
+const refresh = () => {
+  revalidatePath('/perfil/[username]', 'page');
+  revalidatePath('/');
+};
 
 export type PickGameResult =
   | { ok: true; game: RetroGame }

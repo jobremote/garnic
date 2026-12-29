@@ -1,10 +1,10 @@
 /**
- * A imagem para compartilhar (Figma: "Top 5", 360×640 exportado em 3x = 1080×1920), desenhada no próprio aparelho.
+ * A imagem para compartilhar (Figma: "Top 5" e "Variação – Top 3", 360×640 exportado em 3x = 1080×1920), desenhada no próprio aparelho.
  * As capas do IGDB permitem leitura entre origens, então nada passa pelo nosso servidor. As cores são as do tema
  * escuro do NogasDS, fixas: a imagem é sempre a mesma, qualquer que seja o tema de quem gera.
  */
 import { retroMessages as t } from '@/lib/retro/messages';
-import { retroStats, TOP_SIZE, type RetroGame } from '@/lib/retro/rules';
+import { retroStats, TOP_SIZE, topSize, type RetroGame } from '@/lib/retro/rules';
 
 const COLOR = { background: '#252525', text: '#ffffff', muted: '#a3a3a3', accent: '#7cacc4', placeholder: '#383838' };
 const SCALE = 3;
@@ -42,7 +42,8 @@ function drawCover(context: CanvasRenderingContext2D, image: HTMLImageElement | 
 }
 
 export async function drawRetroImage(ranked: RetroGame[], username: string): Promise<Blob> {
-  const top = ranked.slice(0, TOP_SIZE);
+  const top = ranked.slice(0, topSize(ranked.length));
+  const podium = ranked.length < TOP_SIZE;
   await Promise.all(['300', '400', '500', '700'].map((weight) => document.fonts.load(`${weight} 20px Inter`)));
   const covers = await Promise.all(top.map((game) => loadCover(game.coverUrl)));
 
@@ -68,8 +69,49 @@ export async function drawRetroImage(ranked: RetroGame[], username: string): Pro
   write('nic', MARGIN + brand, 40, '700 20px', COLOR.text);
   write(t.imageTitle, MARGIN, 75, '300 28px', COLOR.text);
 
+  /** Texto em até `lines` linhas; o que não couber termina em reticências. */
+  const wrap = (text: string, x: number, firstMiddle: number, width: number, lineHeight: number, lines: number, font: string) => {
+    context.font = `${font} Inter, sans-serif`;
+    const words = text.split(' ');
+    const rows: string[] = [];
+    while (words.length > 0 && rows.length < lines - 1) {
+      let row = words.shift() as string;
+      while (words.length > 0 && context.measureText(`${row} ${words[0]}`).width <= width) row += ` ${words.shift()}`;
+      rows.push(fit(context, row, width));
+    }
+    if (words.length > 0) rows.push(fit(context, words.join(' '), width));
+    rows.forEach((row, index) => write(row, x, firstMiddle + index * lineHeight, font, COLOR.text));
+    return rows.length;
+  };
+
+  const frame = (x: number, y: number, width: number, height: number) => {
+    context.strokeStyle = COLOR.placeholder;
+    context.lineWidth = 1;
+    context.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+  };
+
+  /** Top 3: o primeiro grande, o segundo e o terceiro lado a lado. */
+  const drawPodium = () => {
+    top.forEach((game, index) => {
+      if (index === 0) {
+        drawCover(context, covers[0], MARGIN, 112, 166, 221);
+        frame(MARGIN, 112, 166, 221);
+        write('1º', 208, 226, '700 48px', COLOR.accent);
+        const rows = wrap(game.name, 208, 268, 130, 18, 3, '500 15px');
+        const rating = game.rating ?? 0;
+        write('★'.repeat(rating) + '☆'.repeat(5 - rating), 208, 273 + rows * 18, '400 13px', COLOR.muted);
+        return;
+      }
+      const x = index === 1 ? MARGIN : MARGIN + 159;
+      drawCover(context, covers[index], x, 353, 66, 88);
+      frame(x, 353, 66, 88);
+      write(`${index + 1}º`, x + 74, 365, '700 20px', COLOR.accent);
+      wrap(game.name, x + 74, 386, 76, 13, 3, '500 11px');
+    });
+  };
+
   let y = 113;
-  top.forEach((game, index) => {
+  (podium ? [] : top).forEach((game, index) => {
     const first = index === 0;
     const width = first ? 77 : 44;
     const height = first ? 103 : 58;
@@ -82,15 +124,19 @@ export async function drawRetroImage(ranked: RetroGame[], username: string): Pro
     y += height + 10;
   });
 
+  if (podium) drawPodium();
+
   const stats = retroStats(ranked);
   const columns: [string, string][] = [[String(stats.count), t.imageCount(stats.count)]];
   if (stats.hours > 0) columns.push([`${stats.hours} h`, t.imageHours]);
   if (stats.average) columns.push([stats.average, t.imageAverage]);
+  // No Top 3 os números ficam em três colunas iguais, um pouco acima.
+  const valueY = podium ? 481 : 527;
   let x = MARGIN;
   for (const [value, label] of columns) {
-    const valueWidth = write(value, x, 527, '700 32px', COLOR.text);
-    const labelWidth = write(label, x, 556, '400 11px', COLOR.muted);
-    x += Math.max(valueWidth, labelWidth) + 28;
+    const valueWidth = write(value, x, valueY, '700 32px', COLOR.text);
+    const labelWidth = write(label, x, valueY + 28, '400 11px', COLOR.muted);
+    x += podium ? 107 : Math.max(valueWidth, labelWidth) + 28;
   }
 
   write(`@${username}`, MARGIN, 611, '500 12px', COLOR.text);

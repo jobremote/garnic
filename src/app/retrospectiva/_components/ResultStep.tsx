@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Banner, Button, ButtonLink } from 'nogasds';
 import { retroMessages as t } from '@/lib/retro/messages';
-import { TOP_SIZE, type RetroGame } from '@/lib/retro/rules';
+import { topSize, type RetroGame } from '@/lib/retro/rules';
 import styles from '../retro.module.css';
 import { drawRetroImage } from './draw-image';
 
@@ -50,7 +50,7 @@ export function ResultStep({ games, username, onAdjust, onEditGames }: { games: 
         </>
       ) : image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.preview} src={image.url} alt={t.imageAlt(games.slice(0, TOP_SIZE).map((game) => game.name))} />
+        <img className={styles.preview} src={image.url} alt={t.imageAlt(games.slice(0, topSize(games.length)).map((game) => game.name))} />
       ) : (
         <p className={styles.hint} role="status">
           {t.drawing}

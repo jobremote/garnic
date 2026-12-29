@@ -7,7 +7,7 @@ import type { IgdbGame } from '@/lib/igdb/igdb';
 import { addToShelf } from '@/lib/shelf/shelf';
 import { createTestDb, validSignup } from '@/test/db';
 import { excludeFromRetro, getRetro, pickForRetro, saveRanking, saveRetroDetail } from './retro';
-import { applyDuel, bannerFor, duelPairs, moveTo, retroStats, suggestOrder, type RetroGame } from './rules';
+import { applyDuel, bannerFor, duelPairs, moveTo, retroStats, suggestOrder, topSize, type RetroGame } from './rules';
 
 const NOW = new Date('2026-12-29T12:00:00.000Z');
 
@@ -110,6 +110,10 @@ describe('regras da retrospectiva', () => {
     expect(applyDuel(order, 'b', 'c')).toEqual(['d', 'b', 'c', 'a']);
     expect(applyDuel(order, 'c', 'b')).toBe(order);
     expect(moveTo(order, 'a', -3)).toEqual(['a', 'd', 'c', 'b']);
+  });
+
+  it('Top 5 com cinco ou mais; com menos, Top 3 ou o que houver', () => {
+    expect([1, 2, 3, 4, 5, 12].map(topSize)).toEqual([1, 2, 3, 3, 5, 5]);
   });
 
   it('soma as horas, tira a média e escolhe o banner', () => {

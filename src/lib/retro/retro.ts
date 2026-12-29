@@ -4,7 +4,7 @@ import { games, retrospectives, shelfEntries } from '@/lib/db/schema';
 import { coverUrl, type IgdbGame } from '@/lib/igdb/igdb';
 import { topSortOrder } from '@/lib/shelf/order';
 import { addToShelf } from '@/lib/shelf/shelf';
-import { isComplete, MAX_HOURS, RETRO_YEAR, type RetroGame } from './rules';
+import { bannerFor, isComplete, MAX_HOURS, RETRO_BANNER_UNTIL, RETRO_YEAR, type RetroBanner, type RetroGame } from './rules';
 
 /**
  * Banco da retrospectiva. **Nada aqui gera atividade no feed** (decisão de 29/12/2026): os jogos entram e são
@@ -64,6 +64,13 @@ export async function getRetro(db: Db, userId: string): Promise<Retro> {
   const [rows, row] = await Promise.all([eligible(db, userId), readRow(db, userId)]);
   const out = new Set(row.excluded);
   return { games: rows.filter(({ entry }) => !out.has(entry.id)).map(toGame), ranked: row.ranked };
+}
+
+/** O banner da pessoa, enquanto está no prazo. */
+export async function getRetroBanner(db: Db, userId: string, now = new Date()): Promise<RetroBanner | undefined> {
+  if (now >= RETRO_BANNER_UNTIL) return undefined;
+  const retro = await getRetro(db, userId);
+  return bannerFor(retro.games, retro.ranked);
 }
 
 /** Tira o jogo da retrospectiva. A entrada continua na Game Shelf. */

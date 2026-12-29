@@ -7,6 +7,9 @@ export const TOP_SIZE = 5;
 export const MAX_DUELS = 3;
 export const MAX_HOURS = 9999;
 
+/** Top 5 com 5 ou mais jogos; com menos, Top 3 (ou os que houver). */
+export const topSize = (count: number) => (count >= TOP_SIZE ? TOP_SIZE : Math.min(3, count));
+
 export interface RetroGame {
   entryId: string;
   igdbId: number;
@@ -46,7 +49,7 @@ export function moveTo(ids: string[], id: string, index: number): string[] {
 export function duelPairs(order: string[], games: RetroGame[]): [string, string][] {
   const rating = new Map(games.map((game) => [game.entryId, game.rating]));
   const pairs: [string, string][] = [];
-  for (let index = 0; index < Math.min(TOP_SIZE, order.length - 1) && pairs.length < MAX_DUELS; index += 1) {
+  for (let index = 0; index < Math.min(topSize(order.length), order.length - 1) && pairs.length < MAX_DUELS; index += 1) {
     if (rating.get(order[index]) === rating.get(order[index + 1])) pairs.push([order[index], order[index + 1]]);
   }
   return pairs;
