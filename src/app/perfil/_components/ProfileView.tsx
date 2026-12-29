@@ -1,4 +1,5 @@
 import { Avatar, Banner, Cover, Stat } from 'nogasds';
+import type { RetroBanner } from '@/lib/retro/rules';
 import { AppFooter } from '@/app/_components/AppFooter';
 import { AppTopBars } from '@/app/_components/AppTopBars';
 import { FeedList } from '@/app/feed/_components/FeedList';
@@ -18,6 +19,7 @@ import { storageMode } from '@/lib/storage';
 import styles from '../profile.module.css';
 import { EditProfile } from './EditProfile';
 import { GameShelf, type ShelfData } from './GameShelf';
+import { RetroCallout } from './RetroCallout';
 
 /** Só o que o card precisa vai para o navegador: id da entrada, nome, ano e capa. */
 function toShelfData(shelf: ShelfColumns): ShelfData {
@@ -49,7 +51,10 @@ export function ProfileView({
   posts,
   postsNext,
   openEntryId,
+  retro,
 }: {
+  /** Banner da retrospectiva (só no próprio perfil e dentro do prazo). */
+  retro?: RetroBanner;
   /** Entrada que abre já em edição (vinda da página do jogo). */
   openEntryId?: string;
   viewer: CurrentUser;
@@ -117,6 +122,8 @@ export function ProfileView({
             </div>
           </section>
         </header>
+
+        {retro ? <RetroCallout retro={retro} /> : null}
 
         <section className={styles.section} aria-labelledby="game-shelf">
           <GameShelf columns={toShelfData(shelf)} own={own} title={t.gameShelf} tags={tags} uploadMode={storageMode()} userId={profile.id} author={{ name: profile.name, username: profile.username, avatarUrl: mediaUrl(profile.avatarKey) }} openEntryId={own ? openEntryId : undefined} galleryPath={`/perfil/${profile.username}/jogos`} />

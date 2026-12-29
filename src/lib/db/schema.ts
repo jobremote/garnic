@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, date, index, integer, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from 'drizzle-orm/pg-core';
 
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -500,3 +500,23 @@ export type User = typeof users.$inferSelect;
 export type Tag = typeof tags.$inferSelect;
 export type Game = typeof games.$inferSelect;
 export type ShelfEntry = typeof shelfEntries.$inferSelect;
+
+/**
+ * Retrospectiva anual de uma pessoa (`01_produto/regras-de-negocio/retrospectiva.md`): a ordem que ela escolheu e os
+ * jogos que ela deixou de fora. Os dados de cada jogo continuam na entrada da Game Shelf.
+ */
+export const retrospectives = pgTable(
+  'retrospectives',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    year: smallint('year').notNull(),
+    /** Ids das entradas, na ordem do top. Vazio: a ordem ainda não foi confirmada. */
+    rankedEntryIds: jsonb('ranked_entry_ids').$type<string[]>().notNull().default([]),
+    /** Entradas que a pessoa tirou da retrospectiva ("Não foi em 2026" ou "Remover"). */
+    excludedEntryIds: jsonb('excluded_entry_ids').$type<string[]>().notNull().default([]),
+    updatedAt: instant('updated_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.year] })],
+);
