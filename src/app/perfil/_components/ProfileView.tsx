@@ -19,7 +19,7 @@ import { storageMode } from '@/lib/storage';
 import styles from '../profile.module.css';
 import { EditProfile } from './EditProfile';
 import { GameShelf, type ShelfData } from './GameShelf';
-import { RetroCallout } from './RetroCallout';
+import { RetroCallout } from '@/app/_components/RetroCallout';
 
 /** Só o que o card precisa vai para o navegador: id da entrada, nome, ano e capa. */
 function toShelfData(shelf: ShelfColumns): ShelfData {

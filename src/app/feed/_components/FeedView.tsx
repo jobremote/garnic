@@ -1,6 +1,7 @@
 import { Banner, ButtonLink, ProfileSummary, Stat, SuggestedAccount } from 'nogasds';
 import { AppFooter } from '@/app/_components/AppFooter';
 import { AppTopBars } from '@/app/_components/AppTopBars';
+import { RetroCallout } from '@/app/_components/RetroCallout';
 import type { CurrentUser } from '@/lib/auth/current-user';
 import { getDb } from '@/lib/db';
 import { suggestedUsers } from '@/lib/feed/follows';
@@ -11,6 +12,7 @@ import { mediaUrl } from '@/lib/profile/images';
 import { profileMessages as p } from '@/lib/profile/messages';
 import { getPublicProfile } from '@/lib/profile/profile';
 import { shelfCounters } from '@/lib/shelf/shelf';
+import { getRetroBanner } from '@/lib/retro/retro';
 import { storageMode } from '@/lib/storage';
 import styles from '../feed.module.css';
 import { Composer } from './Composer';
@@ -32,11 +34,12 @@ export async function FeedView({ viewer, tab }: { viewer: CurrentUser; tab: Feed
   const uploadMode = storageMode();
   const scope: FeedScope = tab === 'meus-jogos' ? { kind: 'my-games' } : { kind: 'following' };
 
-  const [page, profile, counters, suggestions] = await Promise.all([
+  const [page, profile, counters, suggestions, retro] = await Promise.all([
     listPosts(db, filterFor(scope, viewer.id), { viewerId: viewer.id }),
     getPublicProfile(db, viewer.username),
     shelfCounters(db, viewer.id),
     suggestedUsers(db, viewer.id),
+    getRetroBanner(db, viewer.id, now),
   ]);
   const posts = page.posts.map((post) => toPostView(post, viewer.id, now));
 
@@ -96,6 +99,7 @@ export async function FeedView({ viewer, tab }: { viewer: CurrentUser; tab: Feed
         </aside>
 
         <section className={styles.center} aria-label="Feed">
+          {retro ? <RetroCallout retro={retro} /> : null}
           <Composer userId={viewer.id} name={viewer.name} avatarUrl={mediaUrl(viewer.avatarKey)} uploadMode={uploadMode} />
           <FeedTabs value={tab} />
           <div id="feed-panel" role="tabpanel" className={styles.center}>

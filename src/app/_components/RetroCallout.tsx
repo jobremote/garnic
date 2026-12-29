@@ -2,9 +2,9 @@
 
 import { ButtonLink, Callout } from 'nogasds';
 import { retroMessages as t } from '@/lib/retro/messages';
-import { TOP_SIZE, type RetroBanner } from '@/lib/retro/rules';
+import { topSize, type RetroBanner } from '@/lib/retro/rules';
 
-/** O convite no perfil. Só quem é dono do perfil vê, até o prazo do banner. */
+/** O convite no topo do início e no próprio perfil, até o prazo do banner. */
 export function RetroCallout({ retro }: { retro: RetroBanner }) {
   const ready = retro.kind === 'ready';
   return (
@@ -13,7 +13,7 @@ export function RetroCallout({ retro }: { retro: RetroBanner }) {
       title={ready ? t.bannerReadyTitle : t.bannerInviteTitle}
       action={<ButtonLink href="/retrospectiva">{ready ? t.bannerSee : t.bannerUpdate}</ButtonLink>}
     >
-      {retro.kind === 'ready' ? t.bannerReady(retro.count, Math.min(TOP_SIZE, retro.count)) : retro.kind === 'empty' ? t.bannerEmpty : t.bannerInvite(retro.complete, retro.missing)}
+      {retro.kind === 'ready' ? t.bannerReady(retro.count, topSize(retro.count)) : retro.kind === 'empty' ? t.bannerEmpty : t.bannerInvite(retro.complete, retro.missing)}
     </Callout>
   );
 }

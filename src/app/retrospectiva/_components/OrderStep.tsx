@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Banner, Button, CoverChoice, RankingItem } from 'nogasds';
 import { retroMessages as t } from '@/lib/retro/messages';
-import { applyDuel, duelPairs, moveTo, TOP_SIZE, type RetroGame } from '@/lib/retro/rules';
+import { applyDuel, duelPairs, moveTo, topSize, type RetroGame } from '@/lib/retro/rules';
 import { saveRankingAction } from '../actions';
 import styles from '../retro.module.css';
 import { attachRankDrag } from './rank-drag';
@@ -18,7 +18,7 @@ export function OrderStep({ games, initialOrder, onConfirm }: { games: RetroGame
   const [error, setError] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const byId = new Map(games.map((game) => [game.entryId, game]));
-  const top = Math.min(TOP_SIZE, games.length);
+  const top = topSize(games.length);
 
   useEffect(() => {
     if (!list.current || duel) return;
@@ -90,9 +90,9 @@ export function OrderStep({ games, initialOrder, onConfirm }: { games: RetroGame
             const game = byId.get(id) as RetroGame;
             return (
               <Fragment key={id}>
-                {index === TOP_SIZE ? (
+                {index === top ? (
                   <li className={styles.cut} role="presentation">
-                    {t.outOfTop(TOP_SIZE)}
+                    {t.outOfTop(top)}
                   </li>
                 ) : null}
                 <RankingItem
