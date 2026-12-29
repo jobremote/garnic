@@ -127,6 +127,13 @@
       "when": 1796054487397,
       "tag": "0017_notificacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798577635215,
+      "tag": "0018_retrospectiva",
+      "breakpoints": true
     }
   ]
 }
