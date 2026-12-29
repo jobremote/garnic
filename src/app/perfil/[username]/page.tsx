@@ -10,6 +10,7 @@ import { getEditLocks, getPublicProfile } from '@/lib/profile/profile';
 import { getShelf, shelfCounters } from '@/lib/shelf/shelf';
 import { listTags } from '@/lib/shelf/tags';
 import { ProfileView } from '../_components/ProfileView';
+import { getRetroBanner } from '@/lib/retro/retro';
 import { profileTitle } from '@/lib/page-titles';
 import { PageSkeleton } from '@/app/_components/PageSkeleton';
 
@@ -41,6 +42,7 @@ async function Profile({ params, searchParams }: { params: Promise<{ username: s
     listPosts(db, { kind: 'user', userId: profile.id }, { viewerId: viewer.id }),
   ]);
   const now = new Date();
+  const retro = viewer.id === profile.id ? await getRetroBanner(db, viewer.id, now) : undefined;
   return (
     <ProfileView
       viewer={viewer}
@@ -53,6 +55,7 @@ async function Profile({ params, searchParams }: { params: Promise<{ username: s
       followCounters={follows}
       posts={page.posts.map((post) => toPostView(post, viewer.id, now))}
       postsNext={page.next}
+      retro={retro}
       openEntryId={viewer.id === profile.id && typeof editar === 'string' && UUID.test(editar) ? editar : undefined}
     />
   );
