@@ -2,11 +2,11 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Banner, Button, CoverChoice, RankingItem } from 'nogasds';
-import { attachTouchDrag, dropIndexAt } from '@/app/perfil/_components/touch-drag';
 import { retroMessages as t } from '@/lib/retro/messages';
 import { applyDuel, duelPairs, moveTo, TOP_SIZE, type RetroGame } from '@/lib/retro/rules';
 import { saveRankingAction } from '../actions';
 import styles from '../retro.module.css';
+import { attachRankDrag } from './rank-drag';
 
 const stars = (rating: number) => '★'.repeat(rating) + '☆'.repeat(5 - rating);
 
@@ -16,19 +16,15 @@ export function OrderStep({ games, initialOrder, onConfirm }: { games: RetroGame
   const [dragging, setDragging] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   const byId = new Map(games.map((game) => [game.entryId, game]));
   const top = Math.min(TOP_SIZE, games.length);
 
-  // Arrastar com o dedo (segurar um instante), o mesmo mecanismo do Game Shelf.
   useEffect(() => {
-    if (!container.current || duel) return;
-    return attachTouchDrag({
-      container: container.current,
-      cardSelector: '[data-entry-id]',
-      onStart: (entryId) => setDragging(entryId),
-      onOver: () => {},
-      onDrop: (entryId, _from, _to, index) => setOrder((ids) => moveTo(ids, entryId, index)),
+    if (!list.current || duel) return;
+    return attachRankDrag(list.current, {
+      onStart: setDragging,
+      onMove: (entryId, index) => setOrder((ids) => moveTo(ids, entryId, index)),
       onEnd: () => setDragging(null),
     });
   }, [duel]);
@@ -88,8 +84,8 @@ export function OrderStep({ games, initialOrder, onConfirm }: { games: RetroGame
         </p>
       </div>
 
-      <div ref={container}>
-        <ol className={styles.ranking} data-column="ranking">
+      <div>
+        <ol ref={list} className={styles.ranking}>
           {order.map((id, index) => {
             const game = byId.get(id) as RetroGame;
             return (
@@ -106,26 +102,8 @@ export function OrderStep({ games, initialOrder, onConfirm }: { games: RetroGame
                   src={game.coverUrl}
                   dragging={dragging === id}
                   data-entry-id={id}
-                  data-from="ranking"
                   onMoveUp={index > 0 ? () => setOrder((ids) => moveTo(ids, id, index - 1)) : undefined}
                   onMoveDown={index < order.length - 1 ? () => setOrder((ids) => moveTo(ids, id, index + 1)) : undefined}
-                  draggable
-                  onDragStart={(event) => {
-                    event.dataTransfer.setData('text/plain', id);
-                    event.dataTransfer.effectAllowed = 'move';
-                    setDragging(id);
-                  }}
-                  onDragEnd={() => setDragging(null)}
-                  onDragOver={(event) => {
-                    if (dragging) event.preventDefault();
-                  }}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    if (!dragging) return;
-                    const target = dropIndexAt(event.currentTarget.parentElement, event.clientY, dragging);
-                    setOrder((ids) => moveTo(ids, dragging, target));
-                    setDragging(null);
-                  }}
                 />
               </Fragment>
             );
